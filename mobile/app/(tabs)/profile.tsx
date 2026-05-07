@@ -5,7 +5,6 @@ import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 import { AppButton } from '@/components/common/AppButton';
 import { AppCard } from '@/components/common/AppCard';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
-import { StatBlock } from '@/components/common/StatBlock';
 import { Header } from '@/components/layout/Header';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWorkout } from '@/contexts/WorkoutContext';
@@ -18,13 +17,18 @@ const goals = Object.keys(fitnessGoalLabels) as FitnessGoal[];
 
 export default function ProfileScreen() {
   const { profile, signOut, upsertProfile } = useAuth();
-  const { completedSessions } = useWorkout();
+  const { completedSessions, loadCompletedSessions } = useWorkout();
   const [fullName, setFullName] = useState(profile?.full_name ?? '');
   const [gymName, setGymName] = useState(profile?.gym_name ?? '');
   const [monthlyFee, setMonthlyFee] = useState(profile?.monthly_fee ? String(profile.monthly_fee) : '');
   const [weeklyGoal, setWeeklyGoal] = useState(profile?.weekly_goal ? String(profile.weekly_goal) : '4');
   const [fitnessGoal, setFitnessGoal] = useState<FitnessGoal>(profile?.fitness_goal ?? 'stay_consistent');
+  const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    loadCompletedSessions().catch(() => null);
+  }, [loadCompletedSessions]);
 
   useEffect(() => {
     setFullName(profile?.full_name ?? '');
@@ -49,6 +53,7 @@ export default function ProfileScreen() {
         weekly_goal: weeklyGoal ? Number(weeklyGoal) : 4,
         fitness_goal: fitnessGoal,
       });
+      setEditing(false);
       Alert.alert('Profile saved', 'Your LiftMap setup is updated.');
     } catch (error) {
       Alert.alert('Could not save profile', error instanceof Error ? error.message : 'Try again in a moment.');
@@ -66,71 +71,107 @@ export default function ProfileScreen() {
     }
   }
 
+  const displayName = profile?.full_name ?? 'Atharva';
+  const displayGym = profile?.gym_name ?? 'No gym set';
+  const displayGoal = profile?.fitness_goal ? fitnessGoalLabels[profile.fitness_goal] : 'Stay consistent';
+  const displayWeeklyGoal = profile?.weekly_goal ?? 4;
+
   return (
     <ScreenContainer>
-      <Header eyebrow="Profile" title={profile?.full_name ?? 'Your LiftMap'} subtitle={profile?.gym_name ?? 'Set your gym details below.'} />
+      <Header eyebrow="Profile" title="Your LiftMap" subtitle="Identity, preferences, and the value of showing up." />
 
       <AppCard style={styles.identity}>
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{(profile?.full_name ?? 'A')[0]?.toUpperCase()}</Text>
+          <Text style={styles.avatarText}>{displayName[0]?.toUpperCase() ?? 'A'}</Text>
         </View>
         <View style={styles.identityCopy}>
-          <Text style={styles.name}>{profile?.full_name ?? 'Atharva'}</Text>
-          <Text style={styles.handle}>{profile?.gym_name ?? 'No gym set'} • {profile?.weekly_goal ?? 4}x weekly</Text>
+          <Text style={styles.name}>{displayName}</Text>
+          <Text style={styles.handle}>{displayGym}</Text>
+          <Text style={styles.profileMeta}>
+            {displayWeeklyGoal}x weekly • {displayGoal}
+          </Text>
         </View>
       </AppCard>
 
-      <AppCard>
-        <Text style={styles.cardTitle}>Subscription Value</Text>
-        <Text style={styles.valueCopy}>
-          {costPerWorkout > 0
-            ? `Your gym currently costs ₹${Math.round(costPerWorkout)}/workout.`
-            : 'Log your first monthly visit to calculate gym value.'}
-        </Text>
+      <AppCard style={styles.valueCard}>
+        <Text style={styles.eyebrow}>Membership Value</Text>
+        <Text style={styles.valueTitle}>{costPerWorkout > 0 ? `₹${Math.round(costPerWorkout)}/workout` : 'Value starts after visit one'}</Text>
+        <View style={styles.valueGrid}>
+          <ProfilePill label="Visits" value={`${visitsThisMonth}`} />
+          <ProfilePill label="Monthly Fee" value={profile?.monthly_fee ? `₹${Math.round(profile.monthly_fee)}` : 'Not set'} />
+        </View>
         <Text style={styles.valueHint}>
-          {visitsToTarget > 0 ? `${visitsToTarget} more visits can bring it below ₹250.` : 'Nice. You are already getting strong value from this month.'}
+          {visitsThisMonth === 0
+            ? 'Log your first monthly visit to calculate gym value.'
+            : visitsToTarget > 0
+              ? `${visitsToTarget} more visits can bring it below ₹250.`
+              : 'Nice. You are already under ₹250 per workout.'}
         </Text>
       </AppCard>
 
-      <View style={styles.grid}>
-        <StatBlock label="Visits" value={`${visitsThisMonth}`} subtext="This month" />
-        <StatBlock label="Goal" value={`${profile?.weekly_goal ?? 4}x`} subtext="Per week" />
-      </View>
-
-      <AppCard style={styles.form}>
-        <Text style={styles.cardTitle}>Edit Profile</Text>
-        <TextInput placeholder="Full name" placeholderTextColor={palette.dim} style={styles.input} value={fullName} onChangeText={setFullName} />
-        <TextInput placeholder="Gym name" placeholderTextColor={palette.dim} style={styles.input} value={gymName} onChangeText={setGymName} />
-        <View style={styles.inputRow}>
-          <TextInput
-            keyboardType="numeric"
-            placeholder="Monthly fee"
-            placeholderTextColor={palette.dim}
-            style={[styles.input, styles.flexInput]}
-            value={monthlyFee}
-            onChangeText={setMonthlyFee}
-          />
-          <TextInput
-            keyboardType="numeric"
-            placeholder="Weekly goal"
-            placeholderTextColor={palette.dim}
-            style={[styles.input, styles.flexInput]}
-            value={weeklyGoal}
-            onChangeText={setWeeklyGoal}
-          />
-        </View>
-        <View style={styles.goalChips}>
-          {goals.map((goal) => (
-            <Pressable key={goal} onPress={() => setFitnessGoal(goal)} style={[styles.chip, fitnessGoal === goal && styles.chipActive]}>
-              <Text style={[styles.chipText, fitnessGoal === goal && styles.chipTextActive]}>{fitnessGoalLabels[goal]}</Text>
-            </Pressable>
-          ))}
-        </View>
-        <AppButton title="Save Profile" loading={saving} onPress={handleSave} />
+      <AppCard style={styles.preferences}>
+        <Text style={styles.cardTitle}>Training Preferences</Text>
+        <PreferenceRow label="Weekly Goal" value={`${displayWeeklyGoal}x/week`} />
+        <PreferenceRow label="Fitness Goal" value={displayGoal} />
+        <PreferenceRow label="Gym" value={displayGym} />
       </AppCard>
 
-      <AppButton title="Log Out" variant="secondary" onPress={handleLogout} />
+      <AppButton title={editing ? 'Cancel Edit' : 'Edit Profile'} variant="secondary" onPress={() => setEditing((value) => !value)} />
+
+      {editing ? (
+        <AppCard style={styles.form}>
+          <Text style={styles.cardTitle}>Edit Profile</Text>
+          <TextInput placeholder="Full name" placeholderTextColor={palette.dim} style={styles.input} value={fullName} onChangeText={setFullName} />
+          <TextInput placeholder="Gym name" placeholderTextColor={palette.dim} style={styles.input} value={gymName} onChangeText={setGymName} />
+          <View style={styles.inputRow}>
+            <TextInput
+              keyboardType="numeric"
+              placeholder="Monthly fee"
+              placeholderTextColor={palette.dim}
+              style={[styles.input, styles.flexInput]}
+              value={monthlyFee}
+              onChangeText={setMonthlyFee}
+            />
+            <TextInput
+              keyboardType="numeric"
+              placeholder="Weekly goal"
+              placeholderTextColor={palette.dim}
+              style={[styles.input, styles.flexInput]}
+              value={weeklyGoal}
+              onChangeText={setWeeklyGoal}
+            />
+          </View>
+          <View style={styles.goalChips}>
+            {goals.map((goal) => (
+              <Pressable key={goal} onPress={() => setFitnessGoal(goal)} style={[styles.chip, fitnessGoal === goal && styles.chipActive]}>
+                <Text style={[styles.chipText, fitnessGoal === goal && styles.chipTextActive]}>{fitnessGoalLabels[goal]}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <AppButton title="Save Profile" loading={saving} onPress={handleSave} />
+        </AppCard>
+      ) : null}
+
+      <AppButton title="Log Out" variant="secondary" onPress={handleLogout} style={styles.logoutButton} />
     </ScreenContainer>
+  );
+}
+
+function ProfilePill({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.pill}>
+      <Text style={styles.pillLabel}>{label}</Text>
+      <Text style={styles.pillValue}>{value}</Text>
+    </View>
+  );
+}
+
+function PreferenceRow({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.preferenceRow}>
+      <Text style={styles.preferenceLabel}>{label}</Text>
+      <Text style={styles.preferenceValue}>{value}</Text>
+    </View>
   );
 }
 
@@ -143,15 +184,15 @@ const styles = StyleSheet.create({
   avatar: {
     alignItems: 'center',
     backgroundColor: palette.orange,
-    borderRadius: 20,
-    height: 62,
+    borderRadius: 22,
+    height: 68,
     justifyContent: 'center',
-    width: 62,
+    width: 68,
   },
   avatarText: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: '900',
   },
   identityCopy: {
@@ -160,14 +201,75 @@ const styles = StyleSheet.create({
   name: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '900',
   },
   handle: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 13,
+    fontSize: 14,
     marginTop: 4,
+  },
+  profileMeta: {
+    color: palette.orange,
+    fontFamily: typefaces.body,
+    fontSize: 12,
+    fontWeight: '900',
+    marginTop: 6,
+  },
+  valueCard: {
+    gap: spacing.md,
+  },
+  eyebrow: {
+    color: palette.orange,
+    fontFamily: typefaces.body,
+    fontSize: 11,
+    fontWeight: '900',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  valueTitle: {
+    color: palette.text,
+    fontFamily: typefaces.display,
+    fontSize: 30,
+    fontWeight: '900',
+    letterSpacing: -0.9,
+  },
+  valueGrid: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  pill: {
+    backgroundColor: palette.surface,
+    borderColor: palette.border,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    flex: 1,
+    padding: spacing.md,
+  },
+  pillLabel: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+  },
+  pillValue: {
+    color: palette.text,
+    fontFamily: typefaces.body,
+    fontSize: 14,
+    fontWeight: '900',
+    marginTop: 4,
+  },
+  valueHint: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  preferences: {
+    gap: spacing.md,
   },
   cardTitle: {
     color: palette.text,
@@ -175,24 +277,27 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '900',
   },
-  valueCopy: {
-    color: palette.text,
-    fontFamily: typefaces.body,
-    fontSize: 15,
-    fontWeight: '900',
-    lineHeight: 22,
-    marginTop: 10,
+  preferenceRow: {
+    alignItems: 'center',
+    borderTopColor: palette.border,
+    borderTopWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingTop: spacing.md,
   },
-  valueHint: {
+  preferenceLabel: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
     fontSize: 13,
-    lineHeight: 19,
-    marginTop: 6,
+    fontWeight: '800',
   },
-  grid: {
-    flexDirection: 'row',
-    gap: spacing.sm,
+  preferenceValue: {
+    color: palette.text,
+    flexShrink: 1,
+    fontFamily: typefaces.body,
+    fontSize: 14,
+    fontWeight: '900',
+    textAlign: 'right',
   },
   form: {
     gap: spacing.md,
@@ -240,5 +345,9 @@ const styles = StyleSheet.create({
   },
   chipTextActive: {
     color: palette.text,
+  },
+  logoutButton: {
+    backgroundColor: '#240c0d',
+    borderColor: '#7a2424',
   },
 });

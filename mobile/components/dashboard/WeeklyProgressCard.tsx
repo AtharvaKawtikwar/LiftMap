@@ -8,9 +8,10 @@ type WeeklyProgressCardProps = {
   completed: number;
   goal: number;
   onStart: () => void;
+  ctaLabel?: string;
 };
 
-export function WeeklyProgressCard({ completed, goal, onStart }: WeeklyProgressCardProps) {
+export function WeeklyProgressCard({ completed, goal, onStart, ctaLabel = 'Start Workout' }: WeeklyProgressCardProps) {
   const safeGoal = Math.max(goal, 1);
   const progress = Math.min(completed / safeGoal, 1);
 
@@ -31,7 +32,7 @@ export function WeeklyProgressCard({ completed, goal, onStart }: WeeklyProgressC
       <View style={styles.track}>
         <View style={[styles.progress, { width: `${progress * 100}%` }]} />
       </View>
-      <AppButton title="Start Workout" onPress={onStart} />
+      <AppButton title={ctaLabel} onPress={onStart} />
     </LinearGradient>
   );
 }

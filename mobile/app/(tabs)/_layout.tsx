@@ -6,7 +6,7 @@ import { BottomTabIcon } from '@/components/layout/BottomTabIcon';
 import { useAuth } from '@/contexts/AuthContext';
 import { palette, radius, typefaces } from '@/src/theme';
 
-type TabName = 'dashboard' | 'start' | 'squad' | 'history' | 'profile';
+type TabName = 'dashboard' | 'start' | 'history' | 'profile';
 
 function TabIcon({ name, color, focused }: { name: TabName; color: string; focused: boolean }) {
   const isStart = name === 'start';

@@ -8,6 +8,7 @@ import { SectionHeader } from '@/components/common/SectionHeader';
 import { Header } from '@/components/layout/Header';
 import { ExerciseForm } from '@/components/workout/ExerciseForm';
 import { ExerciseList } from '@/components/workout/ExerciseList';
+import { LiveLiftMapPreview } from '@/components/workout/LiveLiftMapPreview';
 import { WorkoutSummaryBar } from '@/components/workout/WorkoutSummaryBar';
 import { WorkoutTimer } from '@/components/workout/WorkoutTimer';
 import { useWorkout } from '@/contexts/WorkoutContext';
@@ -67,8 +68,10 @@ export default function WorkoutLogScreen() {
 
       <View style={styles.section}>
         <SectionHeader title="Add Exercise" />
-        <ExerciseForm onAdd={(input) => addExercise(session.id, input)} />
+        <ExerciseForm workoutType={session.workoutType} onAdd={(input) => addExercise(session.id, input)} />
       </View>
+
+      <LiveLiftMapPreview exercises={session.exercises} totalVolume={totalVolume} totalSets={totalSets} />
 
       <View style={styles.section}>
         <SectionHeader title="Logged Work" />

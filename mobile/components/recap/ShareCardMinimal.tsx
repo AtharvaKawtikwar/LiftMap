@@ -9,6 +9,7 @@ type ShareCardMinimalProps = {
   workoutTitle: string;
   durationMinutes: number;
   topLiftWeight: number;
+  topLiftExercise: string;
   totalVolume: number;
   totalSets: number;
   streakLabel: string;
@@ -21,6 +22,7 @@ export function ShareCardMinimal({
   workoutTitle,
   durationMinutes,
   topLiftWeight,
+  topLiftExercise,
   totalVolume,
   totalSets,
   streakLabel,
@@ -42,7 +44,7 @@ export function ShareCardMinimal({
       </View>
       <View style={styles.grid}>
         <BigStat label="Volume" value={`${Math.round(totalVolume).toLocaleString()}`} suffix="kg" />
-        <BigStat label="Top Lift" value={`${topLiftWeight || 0}`} suffix="kg" />
+        <BigStat label="Top Lift" value={`${topLiftWeight || 0}`} suffix="kg" subtext={topLiftExercise || 'No lift yet'} />
         <BigStat label="Sets" value={`${totalSets}`} suffix="total" />
       </View>
       <View style={styles.quoteBox}>
@@ -53,12 +55,13 @@ export function ShareCardMinimal({
   );
 }
 
-function BigStat({ label, value, suffix }: { label: string; value: string; suffix: string }) {
+function BigStat({ label, value, suffix, subtext }: { label: string; value: string; suffix: string; subtext?: string }) {
   return (
     <View style={styles.stat}>
       <Text style={styles.statLabel}>{label}</Text>
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statSuffix}>{suffix}</Text>
+      {subtext ? <Text style={styles.statSubtext}>{subtext}</Text> : null}
     </View>
   );
 }
@@ -144,6 +147,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '900',
     marginTop: -2,
+  },
+  statSubtext: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 12,
+    fontWeight: '800',
+    marginTop: 5,
   },
   quoteBox: {
     borderLeftColor: palette.orange,

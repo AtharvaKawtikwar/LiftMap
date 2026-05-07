@@ -2,8 +2,8 @@ import * as ImagePicker from 'expo-image-picker';
 import * as MediaLibrary from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 
 import { AppButton } from '@/components/common/AppButton';
@@ -17,7 +17,7 @@ import { ShareCardPhoto } from '@/components/recap/ShareCardPhoto';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWorkout } from '@/contexts/WorkoutContext';
 import { calculateMuscleSummary } from '@/lib/calculations';
-import { demoShareCardStats, muscleLabels, workoutTypeLabels } from '@/lib/constants';
+import { defaultQuote, demoShareCardStats, muscleLabels, workoutTypeLabels } from '@/lib/constants';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { uploadShareCard } from '@/lib/storage';
 import { palette, radius, spacing, typefaces } from '@/src/theme';
@@ -35,9 +35,14 @@ export default function ShareCardScreen() {
   const { getSession, recordShareCard } = useWorkout();
   const [template, setTemplate] = useState<ShareCardTemplate>('photo');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [caption, setCaption] = useState(defaultQuote);
   const [exporting, setExporting] = useState(false);
   const cardRef = useRef<View>(null);
   const session = getSession(sessionId);
+
+  useEffect(() => {
+    setCaption(session?.aiCaption ?? defaultQuote);
+  }, [session?.aiCaption]);
 
   const shareData = useMemo(() => {
     if (!session) {
@@ -46,6 +51,7 @@ export default function ShareCardScreen() {
         workoutTitle: demoShareCardStats.workout,
         durationMinutes: demoShareCardStats.duration,
         topLiftWeight: demoShareCardStats.topLift,
+        topLiftExercise: demoShareCardStats.topLiftExercise,
         totalVolume: demoShareCardStats.volume,
         totalSets: demoShareCardStats.sets,
         streakLabel: demoShareCardStats.streakLabel,
@@ -66,6 +72,7 @@ export default function ShareCardScreen() {
       workoutTitle: `${workoutTypeLabels[session.workoutType]} Complete`,
       durationMinutes: session.durationMinutes,
       topLiftWeight: session.topLiftWeight,
+      topLiftExercise: session.topLiftExercise ?? 'No lift yet',
       totalVolume: session.totalVolume,
       totalSets: session.totalSets,
       streakLabel: '3 Week Streak',
@@ -192,8 +199,8 @@ export default function ShareCardScreen() {
       <View style={styles.previewWrap}>
         <ViewShot options={{ format: 'png', quality: 1 }}>
           <View ref={cardRef} collapsable={false}>
-            {template === 'photo' ? <ShareCardPhoto photoUri={photoUri} {...shareData} /> : null}
-            {template === 'minimal' ? <ShareCardMinimal {...shareData} /> : null}
+            {template === 'photo' ? <ShareCardPhoto photoUri={photoUri} quote={caption} {...shareData} /> : null}
+            {template === 'minimal' ? <ShareCardMinimal quote={caption} {...shareData} /> : null}
             {template === 'muscle_map' ? <ShareCardMuscleMap /> : null}
           </View>
         </ViewShot>
@@ -210,6 +217,17 @@ export default function ShareCardScreen() {
         </View>
         <AppButton title={photoUri ? 'Change Photo' : 'Pick Photo'} variant="secondary" onPress={pickPhoto} />
         {photoUri ? <AppButton title="Remove Photo" variant="ghost" onPress={() => setPhotoUri(null)} /> : null}
+        <View style={styles.captionWrap}>
+          <Text style={styles.captionLabel}>Caption</Text>
+          <TextInput
+            multiline
+            onChangeText={setCaption}
+            placeholder="Showed up. Put in the work."
+            placeholderTextColor={palette.dim}
+            style={styles.captionInput}
+            value={caption}
+          />
+        </View>
       </AppCard>
 
       <View style={styles.buttonRow}>
@@ -258,6 +276,30 @@ const styles = StyleSheet.create({
   },
   templateTextActive: {
     color: palette.orange,
+  },
+  captionWrap: {
+    gap: 8,
+  },
+  captionLabel: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 11,
+    fontWeight: '900',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  captionInput: {
+    backgroundColor: palette.surface,
+    borderColor: palette.border,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    color: palette.text,
+    fontFamily: typefaces.body,
+    fontSize: 14,
+    minHeight: 72,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    textAlignVertical: 'top',
   },
   buttonRow: {
     flexDirection: 'row',

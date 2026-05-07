@@ -2,23 +2,35 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AppButton } from '@/components/common/AppButton';
+import { SuggestedExerciseChips } from '@/components/workout/SuggestedExerciseChips';
 import { muscleLabels } from '@/lib/constants';
+import { getExercisesByWorkoutType, type ExerciseDefinition } from '@/lib/exercise-library';
 import { palette, radius, spacing, typefaces } from '@/src/theme';
-import type { MuscleGroup } from '@/types/workout';
+import type { MuscleGroup, WorkoutType } from '@/types/workout';
 
 const muscleGroups = Object.keys(muscleLabels) as MuscleGroup[];
 
 type ExerciseFormProps = {
+  workoutType?: WorkoutType;
   onAdd: (input: { exerciseName: string; muscleGroup: MuscleGroup; sets: number; reps: number; weight: number }) => Promise<void>;
 };
 
-export function ExerciseForm({ onAdd }: ExerciseFormProps) {
+export function ExerciseForm({ workoutType, onAdd }: ExerciseFormProps) {
   const [exerciseName, setExerciseName] = useState('');
   const [muscleGroup, setMuscleGroup] = useState<MuscleGroup>('chest');
   const [sets, setSets] = useState('3');
   const [reps, setReps] = useState('10');
   const [weight, setWeight] = useState('0');
   const [busy, setBusy] = useState(false);
+  const suggestedExercises = getExercisesByWorkoutType(workoutType);
+
+  function handleSuggestedExercise(exercise: ExerciseDefinition) {
+    setExerciseName(exercise.name);
+    setMuscleGroup(exercise.muscleGroup);
+    setSets(String(exercise.defaultSets));
+    setReps(String(exercise.defaultReps));
+    setWeight((current) => current || '0');
+  }
 
   async function handleAdd() {
     if (!exerciseName.trim()) {
@@ -52,6 +64,7 @@ export function ExerciseForm({ onAdd }: ExerciseFormProps) {
 
   return (
     <View style={styles.form}>
+      <SuggestedExerciseChips exercises={suggestedExercises} onSelect={handleSuggestedExercise} />
       <TextInput
         onChangeText={setExerciseName}
         placeholder="Exercise name"

@@ -10,6 +10,7 @@ type ShareCardPhotoProps = {
   workoutTitle: string;
   durationMinutes: number;
   topLiftWeight: number;
+  topLiftExercise: string;
   totalVolume: number;
   totalSets: number;
   streakLabel: string;
@@ -23,6 +24,7 @@ export function ShareCardPhoto({
   workoutTitle,
   durationMinutes,
   topLiftWeight,
+  topLiftExercise,
   totalVolume,
   totalSets,
   streakLabel,
@@ -43,7 +45,7 @@ export function ShareCardPhoto({
         </Text>
       </View>
       <View style={styles.statGrid}>
-        <ShareStat label="Top Lift" value={`${topLiftWeight || 0} kg`} />
+        <ShareStat label="Top Lift" value={`${topLiftWeight || 0} kg`} subtext={topLiftExercise || 'No lift yet'} />
         <ShareStat label="Volume" value={`${Math.round(totalVolume).toLocaleString()} kg`} />
         <ShareStat label="Sets" value={`${totalSets}`} />
       </View>
@@ -69,11 +71,12 @@ export function ShareCardPhoto({
   );
 }
 
-function ShareStat({ label, value }: { label: string; value: string }) {
+function ShareStat({ label, value, subtext }: { label: string; value: string; subtext?: string }) {
   return (
     <View style={styles.stat}>
       <Text style={styles.statLabel}>{label}</Text>
       <Text style={styles.statValue}>{value}</Text>
+      {subtext ? <Text style={styles.statSubtext}>{subtext}</Text> : null}
     </View>
   );
 }
@@ -170,6 +173,13 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '900',
     marginTop: 4,
+  },
+  statSubtext: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 11,
+    fontWeight: '800',
+    marginTop: 3,
   },
   footer: {
     gap: 8,

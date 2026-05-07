@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LiftMap
 
-## Getting Started
+LiftMap is a mobile-first gym consistency app inspired by the motivation loop of fitness tracking products: show up, log the work, see proof, and share it.
 
-First, run the development server:
+## Problem
+
+People buy gym memberships but often stop going because progress feels invisible, accountability fades, and workouts do not create a rewarding moment afterward.
+
+## Current MVP
+
+- Auth and onboarding with Supabase.
+- Dashboard motivation with weekly goal, streak, membership value, suggested workout, and last workout proof.
+- Start Workout flow with curated workout templates.
+- Fast exercise logging with suggested exercise chips.
+- Workout recap with volume, sets, top lift, and muscle focus.
+- Share-card editor with photo and minimal templates, top-lift details, and editable caption.
+- History and profile screens.
+
+## Tech Stack
+
+- Next.js App Router for the web shell.
+- Expo React Native + Expo Router for the iOS/Android app in `mobile/`.
+- TypeScript.
+- Supabase Auth, Postgres, and Storage.
+- `expo-image-picker`, `expo-sharing`, `expo-media-library`, and `react-native-view-shot` for share-card export.
+
+## Run The Mobile App
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd mobile
+npm install
+npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open with Expo Go, an Android emulator, or an iOS simulator.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Useful scripts from the mobile folder:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run web
+npm run android
+npm run ios
+npm run lint
+```
 
-## Learn More
+## Environment Variables
 
-To learn more about Next.js, take a look at the following resources:
+Create `mobile/.env.local`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+EXPO_PUBLIC_SUPABASE_URL=
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Never put a Supabase service role key in the mobile app.
 
-## Deploy on Vercel
+## Supabase Setup
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Run the mobile schema in Supabase SQL editor:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+mobile/supabase/schema.sql
+```
+
+The file creates profiles, workout sessions, workout exercises, share cards, group tables for later, storage buckets, and RLS policies.
+
+## Roadmap
+
+- Improve real-device QA for iOS and Android.
+- Persist active workouts after app restart.
+- Add real AI recap/caption generation.
+- Replace the placeholder muscle map with a proper muscle heatmap.
+- Add richer share-card templates.
+
+## Intentionally Postponed
+
+- Squad/social groups.
+- Global feed, comments, and leaderboards.
+- Real AI recap generation.
+- Advanced muscle-map visualization.

@@ -42,9 +42,10 @@ const styles = StyleSheet.create({
   cardActive: {
     backgroundColor: palette.surfaceWarm,
     borderColor: palette.orange,
+    borderWidth: 2,
     shadowColor: palette.orange,
-    shadowOpacity: 0.25,
-    shadowRadius: 18,
+    shadowOpacity: 0.32,
+    shadowRadius: 20,
   },
   title: {
     color: palette.text,
