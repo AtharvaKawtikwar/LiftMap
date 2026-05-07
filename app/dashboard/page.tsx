@@ -7,16 +7,12 @@ import {
   CalendarDays,
   ChevronRight,
   Flame,
-  Trophy,
-  TrendingUp,
   UserRound,
-  Users,
 } from 'lucide-react';
 
 import {
   ErrorScreen,
   LoadingScreen,
-  MenuCard,
   PhoneShell,
 } from '@/components/gymstreak/ui';
 import {
@@ -29,13 +25,6 @@ import { WorkoutSession } from '@/types/workout';
 
 function firstName(name: string) {
   return name.trim().split(' ')[0] || 'there';
-}
-
-function squadRank(streak: number) {
-  if (streak >= 14) return 1;
-  if (streak >= 7) return 3;
-  if (streak >= 3) return 5;
-  return 7;
 }
 
 function MiniStat({
@@ -129,7 +118,7 @@ export default function DashboardPage() {
       currentStreak,
       bestStreak,
       weeklyCompleted,
-      rank: squadRank(currentStreak),
+      workoutsLogged: sessions.length,
     };
   }, [sessions]);
 
@@ -173,7 +162,7 @@ export default function DashboardPage() {
           value={`${metrics.weeklyCompleted}/${profile.weekly_goal}`}
           label="This week"
         />
-        <MiniStat icon={Trophy} value={`#${metrics.rank}`} label="In your squad" tone="green" />
+        <MiniStat icon={Flame} value={`${metrics.workoutsLogged}`} label="Workouts logged" tone="green" />
       </section>
 
       <Link
@@ -182,27 +171,6 @@ export default function DashboardPage() {
       >
         Check In at Gym
       </Link>
-
-      <section className="mt-7 space-y-3">
-        <MenuCard
-          icon={Users}
-          title="Squad Feed"
-          description="See what your friends are up to"
-          href="/squad"
-        />
-        <MenuCard
-          icon={Trophy}
-          title="Leaderboard"
-          description="Compete with your crew"
-          href="/squad"
-        />
-        <MenuCard
-          icon={TrendingUp}
-          title="Analytics"
-          description="Track your progress"
-          href="/history"
-        />
-      </section>
 
       <div className="mt-7 rounded-[14px] border border-[#2a2a2a] bg-[#191919] p-5">
         <div className="flex items-center justify-between">

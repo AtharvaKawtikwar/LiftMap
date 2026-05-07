@@ -3,13 +3,9 @@ import { CalendarDays, Dumbbell } from 'lucide-react-native';
 import { useEffect, useMemo } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
-import { AppButton } from '@/components/common/AppButton';
-import { EmptyState } from '@/components/common/EmptyState';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
-import { SectionHeader } from '@/components/common/SectionHeader';
 import { StatBlock } from '@/components/common/StatBlock';
 import { CostPerWorkoutCard } from '@/components/dashboard/CostPerWorkoutCard';
-import { RecentWorkoutCard } from '@/components/dashboard/RecentWorkoutCard';
 import { StreakCard } from '@/components/dashboard/StreakCard';
 import { SuggestedWorkoutCard } from '@/components/dashboard/SuggestedWorkoutCard';
 import { WeeklyProgressCard } from '@/components/dashboard/WeeklyProgressCard';
@@ -39,7 +35,6 @@ export default function DashboardScreen() {
   const monthlyVolume = completedSessions.reduce((total, session) => total + session.totalVolume, 0);
   const costPerWorkout = calculateCostPerWorkout(profile?.monthly_fee, monthlyVisits);
   const streak = calculateCurrentStreak(completedSessions);
-  const recent = completedSessions.slice(0, 3);
   const suggestedWorkout = useMemo(() => getSuggestedNextWorkout(completedSessions[0]?.workoutType), [completedSessions]);
   const firstName = profile?.full_name?.split(' ')[0] ?? 'Atharva';
 
@@ -67,26 +62,6 @@ export default function DashboardScreen() {
 
       <SuggestedWorkoutCard workoutType={suggestedWorkout} onPress={() => router.push('/(tabs)/start')} />
 
-      <View style={styles.section}>
-        <SectionHeader
-          title="Recent Workouts"
-          action={<AppButton title="History" variant="ghost" onPress={() => router.push('/(tabs)/history')} />}
-        />
-        {recent.length > 0 ? (
-          recent.map((session) => (
-            <RecentWorkoutCard key={session.id} session={session} onPress={() => router.push(`/workout/${session.id}/recap`)} />
-          ))
-        ) : (
-          <EmptyState
-            icon={<Dumbbell color={palette.orange} size={24} />}
-            title="Your first LiftMap is waiting"
-            description="Start a gym session, log a few lifts, and finish with a share-worthy recap card."
-            ctaLabel="Start Workout"
-            onPress={() => router.push('/(tabs)/start')}
-          />
-        )}
-      </View>
-
       <Text style={styles.footerNote}>Progress becomes addictive once it becomes visible.</Text>
     </ScreenContainer>
   );
@@ -96,9 +71,6 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  section: {
     gap: spacing.sm,
   },
   footerNote: {

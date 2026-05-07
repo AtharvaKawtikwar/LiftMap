@@ -6,13 +6,11 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
-  Bell,
   CircleHelp,
   LogOut,
   Settings,
   Target,
   Trophy,
-  Users,
   Flame,
 } from 'lucide-react';
 
@@ -211,7 +209,6 @@ export default function ProfilePage() {
     return {
       currentStreak,
       workouts: sessions.length,
-      squad: Math.max(1, Math.min(9, Math.ceil((sessions.length + currentStreak) / 5))),
     };
   }, [sessions]);
 
@@ -290,10 +287,9 @@ export default function ProfilePage() {
         </p>
       </section>
 
-      <section className="mt-10 grid grid-cols-3 gap-[14px]">
+      <section className="mt-10 grid grid-cols-2 gap-[14px]">
         <ProfileStat icon={Flame} value={metrics.currentStreak} label="Day Streak" />
         <ProfileStat icon={Trophy} value={metrics.workouts} label="Workouts" tone="green" />
-        <ProfileStat icon={Users} value={metrics.squad} label="Squad" />
       </section>
 
       <section className="mt-9 rounded-[16px] border border-[#8a431f] bg-linear-to-br from-[#422013] via-[#353217] to-[#063c22] p-6">
@@ -318,7 +314,6 @@ export default function ProfilePage() {
 
       <section className="mt-7 space-y-3">
         <MenuCard icon={Trophy} title="Achievements" href="/history" />
-        <MenuCard icon={Bell} title="Notifications" href="/squad" />
         <MenuCard icon={Settings} title="Settings" href="#profile-settings" />
         <MenuCard icon={CircleHelp} title="Help & Support" href="/" />
         <MenuCard icon={LogOut} title="Log Out" danger onClick={handleLogout} />

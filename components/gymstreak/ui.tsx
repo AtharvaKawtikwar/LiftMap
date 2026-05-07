@@ -7,7 +7,6 @@ import {
   Home,
   TrendingUp,
   UserRound,
-  Users,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -269,7 +268,6 @@ export function ErrorScreen({ message }: { message: string }) {
 function BottomNav({ activeTab }: { activeTab?: GymNavTab }) {
   const items = [
     { href: '/dashboard', label: 'Home', tab: 'home' as const, icon: Home },
-    { href: '/squad', label: 'Squad', tab: 'squad' as const, icon: Users },
     { href: '/history', label: 'Stats', tab: 'stats' as const, icon: TrendingUp },
     { href: '/profile', label: 'Profile', tab: 'profile' as const, icon: UserRound },
   ];

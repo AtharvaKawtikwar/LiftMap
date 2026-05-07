@@ -61,8 +61,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="squad"
         options={{
-          title: 'Squad',
-          tabBarIcon: ({ color, focused }) => <TabIcon name="squad" color={color} focused={focused} />,
+          href: null,
         }}
       />
       <Tabs.Screen
