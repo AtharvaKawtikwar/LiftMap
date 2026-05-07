@@ -1,12 +1,20 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { muscleLabels } from '@/lib/constants';
-import type { ExerciseDefinition } from '@/lib/exercise-library';
 import { palette, radius, spacing, typefaces } from '@/src/theme';
+import type { MuscleGroup } from '@/types/workout';
+
+export type SuggestedExerciseChipItem = {
+  id: string;
+  name: string;
+  muscleGroup: MuscleGroup;
+  defaultSets: number;
+  defaultReps: number;
+};
 
 type SuggestedExerciseChipsProps = {
-  exercises: ExerciseDefinition[];
-  onSelect: (exercise: ExerciseDefinition) => void;
+  exercises: SuggestedExerciseChipItem[];
+  onSelect: (exercise: SuggestedExerciseChipItem) => void;
 };
 
 export function SuggestedExerciseChips({ exercises, onSelect }: SuggestedExerciseChipsProps) {
@@ -16,10 +24,10 @@ export function SuggestedExerciseChips({ exercises, onSelect }: SuggestedExercis
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>Quick Add</Text>
+      <Text style={styles.label}>Quick add</Text>
       <View style={styles.chips}>
-        {exercises.slice(0, 8).map((exercise) => (
-          <Pressable key={exercise.id} onPress={() => onSelect(exercise)} style={styles.chip}>
+        {exercises.map((exercise) => (
+          <Pressable key={exercise.id} onPress={() => onSelect(exercise)} style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}>
             <Text style={styles.name}>{exercise.name}</Text>
             <Text style={styles.meta}>{muscleLabels[exercise.muscleGroup]}</Text>
           </Pressable>
@@ -53,6 +61,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 9,
+  },
+  chipPressed: {
+    backgroundColor: '#2a180c',
+    borderColor: palette.orange,
   },
   name: {
     color: palette.text,

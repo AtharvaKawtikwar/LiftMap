@@ -39,7 +39,7 @@ export function ShareCardMinimal({
         <Text style={styles.kicker}>SESSION COMPLETE</Text>
         <Text style={styles.title}>{workoutTitle}</Text>
         <Text style={styles.meta}>
-          {name} • {durationMinutes} min • Focus: {focus}
+          {name} | {durationMinutes} min | Focus: {focus}
         </Text>
       </View>
       <View style={styles.grid}>

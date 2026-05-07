@@ -41,7 +41,7 @@ export function ShareCardPhoto({
         <Text style={styles.kicker}>{"TODAY'S LIFTMAP"}</Text>
         <Text style={styles.title}>{workoutTitle}</Text>
         <Text style={styles.meta}>
-          {name} • {durationMinutes} min
+          {name} | {durationMinutes} min
         </Text>
       </View>
       <View style={styles.statGrid}>

@@ -65,14 +65,17 @@ export default function ShareCardScreen() {
         .sort((a, b) => b[1] - a[1])
         .slice(0, 3)
         .map(([muscle]) => muscleLabels[muscle as keyof typeof muscleLabels])
-        .join(' • ') || 'Full Body';
+        .join(' / ') || 'Full Body';
+
+    const topLiftExercise =
+      session.topLiftWeight > 0 ? (session.topLiftExercise ?? demoShareCardStats.topLiftExercise ?? 'No lift yet') : 'No lift yet';
 
     return {
       name: profile?.full_name ?? 'Atharva',
       workoutTitle: `${workoutTypeLabels[session.workoutType]} Complete`,
       durationMinutes: session.durationMinutes,
       topLiftWeight: session.topLiftWeight,
-      topLiftExercise: session.topLiftExercise ?? 'No lift yet',
+      topLiftExercise,
       totalVolume: session.totalVolume,
       totalSets: session.totalSets,
       streakLabel: '3 Week Streak',

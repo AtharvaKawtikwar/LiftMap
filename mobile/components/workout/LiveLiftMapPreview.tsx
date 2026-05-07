@@ -19,7 +19,7 @@ export function LiveLiftMapPreview({ exercises, totalVolume, totalSets }: LiveLi
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3)
       .map(([muscle]) => muscleLabels[muscle as keyof typeof muscleLabels])
-      .join(' • ') || 'No focus yet';
+      .join(' / ') || 'Add exercises to build focus';
 
   return (
     <AppCard style={styles.card}>
@@ -29,7 +29,7 @@ export function LiveLiftMapPreview({ exercises, totalVolume, totalSets }: LiveLi
       </View>
 
       <View style={styles.grid}>
-        <PreviewStat label="Current Top Lift" value={topLift.exerciseName ? `${topLift.weight} kg` : 'No top lift yet'} subtext={topLift.exerciseName ?? undefined} />
+        <PreviewStat label="Top Lift" value={topLift.exerciseName ? `${topLift.weight} kg ${topLift.exerciseName}` : 'No top lift yet'} />
         <PreviewStat label="Focus" value={focus} />
         <PreviewStat label="Volume" value={`${Math.round(totalVolume).toLocaleString()} kg`} />
         <PreviewStat label="Sets" value={`${totalSets}`} />

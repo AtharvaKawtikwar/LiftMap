@@ -2,29 +2,46 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AppButton } from '@/components/common/AppButton';
-import { SuggestedExerciseChips } from '@/components/workout/SuggestedExerciseChips';
+import { SuggestedExerciseChips, type SuggestedExerciseChipItem } from '@/components/workout/SuggestedExerciseChips';
 import { muscleLabels } from '@/lib/constants';
-import { getExercisesByWorkoutType, type ExerciseDefinition } from '@/lib/exercise-library';
 import { palette, radius, spacing, typefaces } from '@/src/theme';
 import type { MuscleGroup, WorkoutType } from '@/types/workout';
 
 const muscleGroups = Object.keys(muscleLabels) as MuscleGroup[];
+
+const quickExercisePresets: SuggestedExerciseChipItem[] = [
+  { id: 'bench-press', name: 'Bench Press', muscleGroup: 'chest', defaultSets: 3, defaultReps: 10 },
+  { id: 'incline-db-press', name: 'Incline DB Press', muscleGroup: 'chest', defaultSets: 3, defaultReps: 10 },
+  { id: 'shoulder-press', name: 'Shoulder Press', muscleGroup: 'shoulders', defaultSets: 3, defaultReps: 10 },
+  { id: 'lateral-raise', name: 'Lateral Raise', muscleGroup: 'shoulders', defaultSets: 3, defaultReps: 12 },
+  { id: 'triceps-pushdown', name: 'Triceps Pushdown', muscleGroup: 'triceps', defaultSets: 3, defaultReps: 12 },
+  { id: 'lat-pulldown', name: 'Lat Pulldown', muscleGroup: 'back', defaultSets: 3, defaultReps: 10 },
+  { id: 'seated-row', name: 'Seated Row', muscleGroup: 'back', defaultSets: 3, defaultReps: 10 },
+  { id: 'dumbbell-row', name: 'Dumbbell Row', muscleGroup: 'back', defaultSets: 3, defaultReps: 10 },
+  { id: 'bicep-curl', name: 'Bicep Curl', muscleGroup: 'biceps', defaultSets: 3, defaultReps: 12 },
+  { id: 'hammer-curl', name: 'Hammer Curl', muscleGroup: 'biceps', defaultSets: 3, defaultReps: 12 },
+  { id: 'squat', name: 'Squat', muscleGroup: 'quads', defaultSets: 3, defaultReps: 10 },
+  { id: 'leg-press', name: 'Leg Press', muscleGroup: 'quads', defaultSets: 3, defaultReps: 10 },
+  { id: 'romanian-deadlift', name: 'Romanian Deadlift', muscleGroup: 'hamstrings', defaultSets: 3, defaultReps: 10 },
+  { id: 'leg-curl', name: 'Leg Curl', muscleGroup: 'hamstrings', defaultSets: 3, defaultReps: 12 },
+  { id: 'calf-raise', name: 'Calf Raise', muscleGroup: 'calves', defaultSets: 3, defaultReps: 12 },
+  { id: 'plank', name: 'Plank', muscleGroup: 'abs', defaultSets: 3, defaultReps: 45 },
+];
 
 type ExerciseFormProps = {
   workoutType?: WorkoutType;
   onAdd: (input: { exerciseName: string; muscleGroup: MuscleGroup; sets: number; reps: number; weight: number }) => Promise<void>;
 };
 
-export function ExerciseForm({ workoutType, onAdd }: ExerciseFormProps) {
+export function ExerciseForm({ onAdd }: ExerciseFormProps) {
   const [exerciseName, setExerciseName] = useState('');
   const [muscleGroup, setMuscleGroup] = useState<MuscleGroup>('chest');
   const [sets, setSets] = useState('3');
   const [reps, setReps] = useState('10');
   const [weight, setWeight] = useState('0');
   const [busy, setBusy] = useState(false);
-  const suggestedExercises = getExercisesByWorkoutType(workoutType);
 
-  function handleSuggestedExercise(exercise: ExerciseDefinition) {
+  function handleSuggestedExercise(exercise: SuggestedExerciseChipItem) {
     setExerciseName(exercise.name);
     setMuscleGroup(exercise.muscleGroup);
     setSets(String(exercise.defaultSets));
@@ -64,11 +81,12 @@ export function ExerciseForm({ workoutType, onAdd }: ExerciseFormProps) {
 
   return (
     <View style={styles.form}>
-      <SuggestedExerciseChips exercises={suggestedExercises} onSelect={handleSuggestedExercise} />
+      <SuggestedExerciseChips exercises={quickExercisePresets} onSelect={handleSuggestedExercise} />
       <TextInput
         onChangeText={setExerciseName}
         placeholder="Exercise name"
         placeholderTextColor={palette.dim}
+        returnKeyType="next"
         style={styles.input}
         value={exerciseName}
       />
@@ -98,6 +116,8 @@ function NumberInput({ label, value, onChangeText }: { label: string; value: str
         onChangeText={onChangeText}
         placeholder="0"
         placeholderTextColor={palette.dim}
+        returnKeyType="done"
+        selectTextOnFocus
         style={styles.numberInput}
         value={value}
       />
