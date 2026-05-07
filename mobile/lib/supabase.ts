@@ -14,9 +14,19 @@ export const supabaseEnvError =
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
 
+const serverStorage = new Map<string, string>();
+
+function canUseBrowserStorage() {
+  return Platform.OS === 'web' && typeof window !== 'undefined';
+}
+
 const ExpoSecureStoreAdapter = {
   getItem: async (key: string) => {
     if (Platform.OS === 'web') {
+      if (!canUseBrowserStorage()) {
+        return serverStorage.get(key) ?? null;
+      }
+
       return AsyncStorage.getItem(key);
     }
 
@@ -24,6 +34,11 @@ const ExpoSecureStoreAdapter = {
   },
   setItem: async (key: string, value: string) => {
     if (Platform.OS === 'web') {
+      if (!canUseBrowserStorage()) {
+        serverStorage.set(key, value);
+        return;
+      }
+
       return AsyncStorage.setItem(key, value);
     }
 
@@ -31,6 +46,11 @@ const ExpoSecureStoreAdapter = {
   },
   removeItem: async (key: string) => {
     if (Platform.OS === 'web') {
+      if (!canUseBrowserStorage()) {
+        serverStorage.delete(key);
+        return;
+      }
+
       return AsyncStorage.removeItem(key);
     }
 

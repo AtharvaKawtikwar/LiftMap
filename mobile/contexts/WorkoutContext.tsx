@@ -236,24 +236,32 @@ export function WorkoutProvider({ children }: PropsWithChildren) {
     setCompletedSessions((sessions) => [completed, ...sessions.filter((item) => item.id !== sessionId)]);
 
     if (supabase && user && !sessionId.startsWith('local-session')) {
-      const { error } = await supabase
-        .from('workout_sessions')
-        .update({
+      try {
+        const baseUpdate = {
           status: 'completed',
           ended_at: endedAt,
           duration_minutes: durationMinutes,
           total_volume: totalVolume,
           total_sets: totalSets,
           top_lift_weight: topLift.weight,
-          top_lift_exercise: topLift.exerciseName,
-          ai_recap: completed.aiRecap,
-          ai_caption: completed.aiCaption,
-        })
-        .eq('id', sessionId)
-        .eq('user_id', user.id);
+        };
 
-      if (error) {
-        throw error;
+        const { error } = await supabase
+          .from('workout_sessions')
+          .update({
+            ...baseUpdate,
+            top_lift_exercise: topLift.exerciseName,
+            ai_recap: completed.aiRecap,
+            ai_caption: completed.aiCaption,
+          })
+          .eq('id', sessionId)
+          .eq('user_id', user.id);
+
+        if (error) {
+          await supabase.from('workout_sessions').update(baseUpdate).eq('id', sessionId).eq('user_id', user.id);
+        }
+      } catch {
+        // Keep the in-gym finish flow moving even when remote sync is unavailable.
       }
     }
 

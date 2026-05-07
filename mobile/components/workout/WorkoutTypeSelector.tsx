@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { workoutTypeLabels, workoutTypeSubtitles } from '@/lib/constants';
 import { palette, radius, spacing, typefaces } from '@/src/theme';
@@ -43,9 +43,13 @@ const styles = StyleSheet.create({
     backgroundColor: palette.surfaceWarm,
     borderColor: palette.orange,
     borderWidth: 2,
-    shadowColor: palette.orange,
-    shadowOpacity: 0.32,
-    shadowRadius: 20,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '0 18px 34px rgba(249, 115, 22, 0.22)' }
+      : {
+          shadowColor: palette.orange,
+          shadowOpacity: 0.32,
+          shadowRadius: 20,
+        }),
   },
   title: {
     color: palette.text,

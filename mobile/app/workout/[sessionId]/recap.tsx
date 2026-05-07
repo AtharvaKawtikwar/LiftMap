@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Share2 } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/common/AppButton';
 import { AppCard } from '@/components/common/AppCard';
@@ -67,9 +67,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     gap: spacing.sm,
     padding: spacing.xl,
-    shadowColor: palette.orange,
-    shadowOpacity: 0.28,
-    shadowRadius: 26,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '0 20px 42px rgba(249, 115, 22, 0.2)' }
+      : {
+          shadowColor: palette.orange,
+          shadowOpacity: 0.28,
+          shadowRadius: 26,
+        }),
   },
   complete: {
     color: palette.text,
