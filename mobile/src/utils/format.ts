@@ -2,11 +2,11 @@ import { featuredSession, profile } from '@/src/data/demo';
 import type { ShareCardTemplateId } from '@/src/types';
 
 export function formatVolume(value: number) {
-  return `${value.toLocaleString('en-US')} lb`;
+  return `${value.toLocaleString('en-US')} kg`;
 }
 
 export function formatMoney(value: number) {
-  return `$${value.toFixed(2)}`;
+  return `₹${value.toFixed(2)}`;
 }
 
 export function buildShareCaption(templateId: ShareCardTemplateId) {

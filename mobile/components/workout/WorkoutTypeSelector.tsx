@@ -1,10 +1,18 @@
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Check, Dumbbell, Flame, HeartPulse, Sparkles, Target, Zap } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { workoutTypeLabels, workoutTypeSubtitles } from '@/lib/constants';
-import { palette, radius, spacing, typefaces } from '@/src/theme';
+import { palette, radius, shadows, spacing, typefaces } from '@/src/theme';
 import type { WorkoutType } from '@/types/workout';
 
-const workoutTypes: WorkoutType[] = ['push', 'pull', 'legs', 'full_body', 'cardio', 'custom'];
+const workoutTypes: { id: WorkoutType; Icon: typeof Dumbbell }[] = [
+  { id: 'push', Icon: Dumbbell },
+  { id: 'pull', Icon: Flame },
+  { id: 'legs', Icon: Zap },
+  { id: 'full_body', Icon: Sparkles },
+  { id: 'cardio', Icon: HeartPulse },
+  { id: 'custom', Icon: Target },
+];
 
 type WorkoutTypeSelectorProps = {
   selected: WorkoutType;
@@ -14,13 +22,23 @@ type WorkoutTypeSelectorProps = {
 export function WorkoutTypeSelector({ selected, onSelect }: WorkoutTypeSelectorProps) {
   return (
     <View style={styles.grid}>
-      {workoutTypes.map((workoutType) => {
-        const active = selected === workoutType;
+      {workoutTypes.map(({ id, Icon }) => {
+        const active = selected === id;
 
         return (
-          <Pressable key={workoutType} onPress={() => onSelect(workoutType)} style={[styles.card, active && styles.cardActive]}>
-            <Text style={[styles.title, active && styles.activeText]}>{workoutTypeLabels[workoutType]}</Text>
-            <Text style={styles.subtitle}>{workoutTypeSubtitles[workoutType]}</Text>
+          <Pressable key={id} onPress={() => onSelect(id)} style={({ pressed }) => [styles.card, active && styles.cardActive, pressed && styles.pressed]}>
+            <View style={styles.iconBox}>
+              <Icon color={active ? palette.orange : palette.textSecondary} size={24} strokeWidth={2.4} />
+            </View>
+            <View style={styles.copy}>
+              <Text style={styles.title}>{workoutTypeLabels[id]}</Text>
+              <Text style={styles.subtitle}>{workoutTypeSubtitles[id]}</Text>
+            </View>
+            {active ? (
+              <View style={styles.selectedDot}>
+                <Check color={palette.text} size={14} strokeWidth={3} />
+              </View>
+            ) : null}
           </Pressable>
         );
       })}
@@ -33,38 +51,53 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   card: {
+    alignItems: 'center',
     backgroundColor: palette.card,
     borderColor: palette.border,
     borderRadius: radius.lg,
     borderWidth: 1,
-    padding: spacing.lg,
+    flexDirection: 'row',
+    gap: spacing.md,
+    padding: 20,
   },
   cardActive: {
-    backgroundColor: palette.surfaceWarm,
+    backgroundColor: 'rgba(255,107,53,0.06)',
     borderColor: palette.orange,
-    borderWidth: 2,
-    ...(Platform.OS === 'web'
-      ? { boxShadow: '0 18px 34px rgba(249, 115, 22, 0.22)' }
-      : {
-          shadowColor: palette.orange,
-          shadowOpacity: 0.32,
-          shadowRadius: 20,
-        }),
+    ...shadows.orange,
+  },
+  pressed: {
+    opacity: 0.85,
+  },
+  iconBox: {
+    alignItems: 'center',
+    backgroundColor: palette.border,
+    borderRadius: radius.md,
+    height: 48,
+    justifyContent: 'center',
+    width: 48,
+  },
+  copy: {
+    flex: 1,
   },
   title: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 21,
-    fontWeight: '900',
-  },
-  activeText: {
-    color: palette.orange,
+    fontSize: 19,
+    fontWeight: '700',
   },
   subtitle: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 19,
     marginTop: 4,
+  },
+  selectedDot: {
+    alignItems: 'center',
+    backgroundColor: palette.orange,
+    borderRadius: radius.pill,
+    height: 26,
+    justifyContent: 'center',
+    width: 26,
   },
 });

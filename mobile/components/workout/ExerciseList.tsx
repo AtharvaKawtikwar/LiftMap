@@ -17,7 +17,7 @@ export function ExerciseList({ exercises }: ExerciseListProps) {
     return (
       <AppCard>
         <Text style={styles.emptyTitle}>No exercises yet</Text>
-        <Text style={styles.emptyText}>Add your first lift. This screen is designed for speed, not spreadsheet energy.</Text>
+        <Text style={styles.emptyText}>Tap a quick add chip or type your first lift.</Text>
       </AppCard>
     );
   }
@@ -29,16 +29,19 @@ export function ExerciseList({ exercises }: ExerciseListProps) {
 
         return (
           <AppCard key={exercise.id} style={[styles.row, isTopLift && styles.topLiftRow]}>
-            <View style={styles.left}>
-              <View style={styles.nameRow}>
-                <Text style={styles.name}>{exercise.exerciseName}</Text>
-                {isTopLift ? <Text style={styles.topLiftPill}>Top lift</Text> : null}
+            <View style={styles.header}>
+              <View>
+                <View style={styles.nameRow}>
+                  <Text style={styles.name}>{exercise.exerciseName}</Text>
+                  {isTopLift ? <Text style={styles.topLiftPill}>Top lift</Text> : null}
+                </View>
+                <Text style={styles.meta}>{muscleLabels[exercise.muscleGroup]}</Text>
               </View>
-              <Text style={styles.meta}>
-                {exercise.sets} x {exercise.reps} x {exercise.weight} kg • {muscleLabels[exercise.muscleGroup]}
-              </Text>
+              <Text style={styles.volume}>{Math.round(exercise.volume).toLocaleString()} kg</Text>
             </View>
-            <Text style={styles.volume}>{Math.round(exercise.volume).toLocaleString()} kg</Text>
+            <Text style={styles.setLine}>
+              {exercise.sets} x {exercise.reps} x {exercise.weight} kg
+            </Text>
           </AppCard>
         );
       })}
@@ -51,17 +54,17 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   row: {
-    alignItems: 'center',
-    flexDirection: 'row',
     gap: spacing.sm,
-    justifyContent: 'space-between',
-    paddingVertical: spacing.md,
+    padding: 20,
   },
   topLiftRow: {
     borderColor: palette.orange,
   },
-  left: {
-    flex: 1,
+  header: {
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    gap: spacing.sm,
+    justifyContent: 'space-between',
   },
   nameRow: {
     alignItems: 'center',
@@ -71,19 +74,19 @@ const styles = StyleSheet.create({
   },
   name: {
     color: palette.text,
-    fontFamily: typefaces.body,
-    fontSize: 15,
-    fontWeight: '900',
+    fontFamily: typefaces.display,
+    fontSize: 18,
+    fontWeight: '700',
   },
   topLiftPill: {
     backgroundColor: palette.surfaceWarm,
-    borderColor: '#3b2618',
+    borderColor: palette.orange,
     borderRadius: radius.pill,
     borderWidth: 1,
     color: palette.orange,
     fontFamily: typefaces.body,
     fontSize: 10,
-    fontWeight: '900',
+    fontWeight: '700',
     overflow: 'hidden',
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -92,20 +95,30 @@ const styles = StyleSheet.create({
   meta: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 12,
+    fontSize: 13,
     marginTop: 4,
   },
   volume: {
     color: palette.orange,
     fontFamily: typefaces.body,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  setLine: {
+    backgroundColor: palette.surface,
+    borderRadius: radius.md,
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
     fontSize: 13,
-    fontWeight: '900',
+    overflow: 'hidden',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   emptyTitle: {
     color: palette.text,
     fontFamily: typefaces.display,
     fontSize: 18,
-    fontWeight: '900',
+    fontWeight: '700',
   },
   emptyText: {
     color: palette.textSecondary,

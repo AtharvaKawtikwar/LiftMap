@@ -10,22 +10,22 @@ import type { MuscleGroup, WorkoutType } from '@/types/workout';
 const muscleGroups = Object.keys(muscleLabels) as MuscleGroup[];
 
 const quickExercisePresets: SuggestedExerciseChipItem[] = [
-  { id: 'bench-press', name: 'Bench Press', muscleGroup: 'chest', defaultSets: 3, defaultReps: 10 },
-  { id: 'incline-db-press', name: 'Incline DB Press', muscleGroup: 'chest', defaultSets: 3, defaultReps: 10 },
-  { id: 'shoulder-press', name: 'Shoulder Press', muscleGroup: 'shoulders', defaultSets: 3, defaultReps: 10 },
-  { id: 'lateral-raise', name: 'Lateral Raise', muscleGroup: 'shoulders', defaultSets: 3, defaultReps: 12 },
-  { id: 'triceps-pushdown', name: 'Triceps Pushdown', muscleGroup: 'triceps', defaultSets: 3, defaultReps: 12 },
-  { id: 'lat-pulldown', name: 'Lat Pulldown', muscleGroup: 'back', defaultSets: 3, defaultReps: 10 },
-  { id: 'seated-row', name: 'Seated Row', muscleGroup: 'back', defaultSets: 3, defaultReps: 10 },
-  { id: 'dumbbell-row', name: 'Dumbbell Row', muscleGroup: 'back', defaultSets: 3, defaultReps: 10 },
-  { id: 'bicep-curl', name: 'Bicep Curl', muscleGroup: 'biceps', defaultSets: 3, defaultReps: 12 },
-  { id: 'hammer-curl', name: 'Hammer Curl', muscleGroup: 'biceps', defaultSets: 3, defaultReps: 12 },
-  { id: 'squat', name: 'Squat', muscleGroup: 'quads', defaultSets: 3, defaultReps: 10 },
-  { id: 'leg-press', name: 'Leg Press', muscleGroup: 'quads', defaultSets: 3, defaultReps: 10 },
-  { id: 'romanian-deadlift', name: 'Romanian Deadlift', muscleGroup: 'hamstrings', defaultSets: 3, defaultReps: 10 },
-  { id: 'leg-curl', name: 'Leg Curl', muscleGroup: 'hamstrings', defaultSets: 3, defaultReps: 12 },
-  { id: 'calf-raise', name: 'Calf Raise', muscleGroup: 'calves', defaultSets: 3, defaultReps: 12 },
-  { id: 'plank', name: 'Plank', muscleGroup: 'abs', defaultSets: 3, defaultReps: 45 },
+  { id: 'bench-press', name: 'Bench Press', muscleGroup: 'chest', defaultSets: 3, defaultReps: 10, workoutTypes: ['push', 'full_body'] },
+  { id: 'incline-db-press', name: 'Incline DB Press', muscleGroup: 'chest', defaultSets: 3, defaultReps: 10, workoutTypes: ['push'] },
+  { id: 'shoulder-press', name: 'Shoulder Press', muscleGroup: 'shoulders', defaultSets: 3, defaultReps: 10, workoutTypes: ['push', 'full_body'] },
+  { id: 'lateral-raise', name: 'Lateral Raise', muscleGroup: 'shoulders', defaultSets: 3, defaultReps: 12, workoutTypes: ['push'] },
+  { id: 'triceps-pushdown', name: 'Triceps Pushdown', muscleGroup: 'triceps', defaultSets: 3, defaultReps: 12, workoutTypes: ['push'] },
+  { id: 'lat-pulldown', name: 'Lat Pulldown', muscleGroup: 'back', defaultSets: 3, defaultReps: 10, workoutTypes: ['pull', 'full_body'] },
+  { id: 'seated-row', name: 'Seated Row', muscleGroup: 'back', defaultSets: 3, defaultReps: 10, workoutTypes: ['pull'] },
+  { id: 'dumbbell-row', name: 'Dumbbell Row', muscleGroup: 'back', defaultSets: 3, defaultReps: 10, workoutTypes: ['pull'] },
+  { id: 'bicep-curl', name: 'Bicep Curl', muscleGroup: 'biceps', defaultSets: 3, defaultReps: 12, workoutTypes: ['pull'] },
+  { id: 'hammer-curl', name: 'Hammer Curl', muscleGroup: 'biceps', defaultSets: 3, defaultReps: 12, workoutTypes: ['pull'] },
+  { id: 'squat', name: 'Squat', muscleGroup: 'quads', defaultSets: 3, defaultReps: 10, workoutTypes: ['legs', 'full_body'] },
+  { id: 'leg-press', name: 'Leg Press', muscleGroup: 'quads', defaultSets: 3, defaultReps: 10, workoutTypes: ['legs'] },
+  { id: 'romanian-deadlift', name: 'Romanian Deadlift', muscleGroup: 'hamstrings', defaultSets: 3, defaultReps: 10, workoutTypes: ['legs', 'full_body'] },
+  { id: 'leg-curl', name: 'Leg Curl', muscleGroup: 'hamstrings', defaultSets: 3, defaultReps: 12, workoutTypes: ['legs'] },
+  { id: 'calf-raise', name: 'Calf Raise', muscleGroup: 'calves', defaultSets: 3, defaultReps: 12, workoutTypes: ['legs', 'cardio'] },
+  { id: 'plank', name: 'Plank', muscleGroup: 'abs', defaultSets: 3, defaultReps: 45, workoutTypes: ['full_body', 'custom'] },
 ];
 
 type ExerciseFormProps = {
@@ -33,13 +33,17 @@ type ExerciseFormProps = {
   onAdd: (input: { exerciseName: string; muscleGroup: MuscleGroup; sets: number; reps: number; weight: number }) => Promise<void>;
 };
 
-export function ExerciseForm({ onAdd }: ExerciseFormProps) {
+export function ExerciseForm({ workoutType, onAdd }: ExerciseFormProps) {
   const [exerciseName, setExerciseName] = useState('');
   const [muscleGroup, setMuscleGroup] = useState<MuscleGroup>('chest');
   const [sets, setSets] = useState('3');
   const [reps, setReps] = useState('10');
   const [weight, setWeight] = useState('0');
   const [busy, setBusy] = useState(false);
+  const quickExercises =
+    workoutType && workoutType !== 'custom'
+      ? quickExercisePresets.filter((exercise) => exercise.workoutTypes?.includes(workoutType)).slice(0, 8)
+      : quickExercisePresets.slice(0, 8);
 
   function handleSuggestedExercise(exercise: SuggestedExerciseChipItem) {
     setExerciseName(exercise.name);
@@ -81,7 +85,7 @@ export function ExerciseForm({ onAdd }: ExerciseFormProps) {
 
   return (
     <View style={styles.form}>
-      <SuggestedExerciseChips exercises={quickExercisePresets} onSelect={handleSuggestedExercise} />
+      <SuggestedExerciseChips exercises={quickExercises.length > 0 ? quickExercises : quickExercisePresets.slice(0, 8)} onSelect={handleSuggestedExercise} />
       <TextInput
         onChangeText={setExerciseName}
         placeholder="Exercise name"
@@ -127,10 +131,15 @@ function NumberInput({ label, value, onChangeText }: { label: string; value: str
 
 const styles = StyleSheet.create({
   form: {
+    backgroundColor: palette.card,
+    borderColor: palette.border,
+    borderRadius: radius.lg,
+    borderWidth: 1,
     gap: spacing.md,
+    padding: spacing.lg,
   },
   input: {
-    backgroundColor: palette.card,
+    backgroundColor: palette.surface,
     borderColor: palette.border,
     borderRadius: radius.md,
     borderWidth: 1,
@@ -154,7 +163,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   chipActive: {
-    backgroundColor: palette.orange,
+    backgroundColor: palette.surfaceWarm,
     borderColor: palette.orange,
   },
   chipText: {
@@ -164,7 +173,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   chipActiveText: {
-    color: palette.text,
+    color: palette.orange,
   },
   numberRow: {
     flexDirection: 'row',
@@ -183,7 +192,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   numberInput: {
-    backgroundColor: palette.card,
+    backgroundColor: palette.surface,
     borderColor: palette.border,
     borderRadius: radius.md,
     borderWidth: 1,

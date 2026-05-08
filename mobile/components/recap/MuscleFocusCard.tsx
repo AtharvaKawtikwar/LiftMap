@@ -24,7 +24,7 @@ export function MuscleFocusCard({ exercises }: MuscleFocusCardProps) {
           muscles.map(([muscle, sets]) => (
             <View key={muscle} style={styles.chip}>
               <Text style={styles.chipText}>
-                {muscleLabels[muscle as keyof typeof muscleLabels]} • {sets} sets
+                {muscleLabels[muscle as keyof typeof muscleLabels]} | {sets} sets
               </Text>
             </View>
           ))
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     color: palette.text,
     fontFamily: typefaces.display,
     fontSize: 20,
-    fontWeight: '900',
+    fontWeight: '700',
   },
   chips: {
     flexDirection: 'row',
@@ -51,8 +51,8 @@ const styles = StyleSheet.create({
   },
   chip: {
     backgroundColor: palette.surfaceWarm,
-    borderColor: '#3b2618',
-    borderRadius: radius.md,
+    borderColor: 'rgba(255,107,53,0.28)',
+    borderRadius: radius.pill,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     color: palette.orange,
     fontFamily: typefaces.body,
     fontSize: 12,
-    fontWeight: '900',
+    fontWeight: '700',
   },
   empty: {
     color: palette.textSecondary,

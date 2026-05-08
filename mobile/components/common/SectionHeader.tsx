@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   title: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 20,
-    fontWeight: '900',
+    fontSize: 18,
+    fontWeight: '700',
   },
 });

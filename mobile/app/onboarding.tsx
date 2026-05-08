@@ -1,17 +1,22 @@
 import { router } from 'expo-router';
+import { ChevronLeft } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AppButton } from '@/components/common/AppButton';
-import { AppCard } from '@/components/common/AppCard';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
-import { Header } from '@/components/layout/Header';
 import { useAuth } from '@/contexts/AuthContext';
 import { fitnessGoalLabels } from '@/lib/constants';
 import { palette, radius, spacing, typefaces } from '@/src/theme';
 import type { FitnessGoal } from '@/types/workout';
 
-const goals = Object.keys(fitnessGoalLabels) as FitnessGoal[];
+const totalSteps = 4;
+const goals: { id: FitnessGoal; label: string }[] = [
+  { id: 'improve_strength', label: 'Build Strength' },
+  { id: 'build_muscle', label: 'Gain Muscle' },
+  { id: 'lose_fat', label: 'Lose Weight' },
+  { id: 'stay_consistent', label: 'Stay Active' },
+];
 
 export default function OnboardingScreen() {
   const { profile, upsertProfile } = useAuth();
@@ -39,95 +44,169 @@ export default function OnboardingScreen() {
     }
   }
 
+  function handleNext() {
+    if (step < totalSteps) {
+      setStep((value) => value + 1);
+      return;
+    }
+
+    handleSubmit();
+  }
+
   return (
     <ScreenContainer>
-      <View style={styles.progressRow}>
-        {[1, 2, 3].map((item) => (
-          <View key={item} style={[styles.progressDot, item <= step && styles.progressDotActive]} />
-        ))}
+      <View style={styles.top}>
+        {step > 1 ? (
+          <Pressable onPress={() => setStep((value) => Math.max(1, value - 1))} style={styles.backButton}>
+            <ChevronLeft color={palette.textSecondary} size={24} />
+          </Pressable>
+        ) : (
+          <View style={styles.backSpacer} />
+        )}
+        <View style={styles.progressTrack}>
+          <View style={[styles.progress, { width: `${(step / totalSteps) * 100}%` }]} />
+        </View>
+        <Text style={styles.stepText}>
+          Step {step} of {totalSteps}
+        </Text>
       </View>
 
       {step === 1 ? (
-        <>
-          <Header eyebrow="Step 1 of 3" title="Your gym home" subtitle="Membership value works best when LiftMap knows where you train." />
-          <AppCard style={styles.form}>
-            <TextInput
-              onChangeText={setGymName}
-              placeholder="Gym name"
-              placeholderTextColor={palette.dim}
-              style={styles.input}
-              value={gymName}
-            />
-            <TextInput
-              keyboardType="numeric"
-              onChangeText={setMonthlyFee}
-              placeholder="Monthly fee, e.g. 2000"
-              placeholderTextColor={palette.dim}
-              style={styles.input}
-              value={monthlyFee}
-            />
-          </AppCard>
-          <AppButton title="Continue" onPress={() => setStep(2)} />
-        </>
+        <View style={styles.block}>
+          <ScreenCopy title="Where do you train?" subtitle="We'll help you track your gym membership value." />
+          <Field label="Gym Name" value={gymName} onChangeText={setGymName} placeholder="e.g., Cult Fit, Gold's Gym" />
+        </View>
       ) : null}
 
       {step === 2 ? (
-        <>
-          <Header eyebrow="Step 2 of 3" title="Weekly target" subtitle="Pick a number that feels boringly repeatable. That is where streaks are born." />
-          <AppCard style={styles.goalCard}>
-            <Text style={styles.bigNumber}>{weeklyGoal}</Text>
-            <Text style={styles.goalLabel}>workouts per week</Text>
-          </AppCard>
-          <View style={styles.dayGrid}>
-            {[1, 2, 3, 4, 5, 6, 7].map((value) => (
-              <Pressable key={value} onPress={() => setWeeklyGoal(value)} style={[styles.dayButton, weeklyGoal === value && styles.dayActive]}>
-                <Text style={[styles.dayText, weeklyGoal === value && styles.dayTextActive]}>{value}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <View style={styles.buttonRow}>
-            <AppButton title="Back" variant="secondary" onPress={() => setStep(1)} style={styles.flexButton} />
-            <AppButton title="Continue" onPress={() => setStep(3)} style={styles.flexButton} />
-          </View>
-        </>
+        <View style={styles.block}>
+          <ScreenCopy title="How much do you pay?" subtitle="We'll calculate cost per workout." />
+          <Field label="Monthly Membership Fee" value={monthlyFee} onChangeText={setMonthlyFee} placeholder="2000" keyboardType="numeric" />
+        </View>
       ) : null}
 
       {step === 3 ? (
-        <>
-          <Header eyebrow="Step 3 of 3" title="Primary goal" subtitle="This helps LiftMap tune copy and suggested workouts." />
-          <View style={styles.options}>
-            {goals.map((goal) => (
-              <Pressable key={goal} onPress={() => setFitnessGoal(goal)} style={[styles.option, fitnessGoal === goal && styles.optionActive]}>
-                <Text style={[styles.optionText, fitnessGoal === goal && styles.optionTextActive]}>{fitnessGoalLabels[goal]}</Text>
+        <View style={styles.block}>
+          <ScreenCopy title="Weekly workout goal" subtitle="How many times per week do you want to train?" />
+          <View style={styles.goalGrid}>
+            {[2, 3, 4, 5].map((num) => (
+              <Pressable key={num} onPress={() => setWeeklyGoal(num)} style={[styles.goalSquare, weeklyGoal === num && styles.activeSquare]}>
+                <Text style={styles.goalNumber}>{num}x</Text>
               </Pressable>
             ))}
           </View>
-          <View style={styles.buttonRow}>
-            <AppButton title="Back" variant="secondary" onPress={() => setStep(2)} style={styles.flexButton} />
-            <AppButton title="Create My LiftMap" loading={loading} onPress={handleSubmit} style={styles.flexButton} />
-          </View>
-        </>
+        </View>
       ) : null}
+
+      {step === 4 ? (
+        <View style={styles.block}>
+          <ScreenCopy title="What's your goal?" subtitle="This helps us personalize your experience." />
+          <View style={styles.goalList}>
+            {goals.map((goal) => (
+              <Pressable key={goal.id} onPress={() => setFitnessGoal(goal.id)} style={[styles.goalCard, fitnessGoal === goal.id && styles.activeCard]}>
+                <Text style={[styles.goalText, fitnessGoal === goal.id && styles.activeText]}>{goal.label}</Text>
+                <Text style={styles.goalSub}>{fitnessGoalLabels[goal.id]}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ) : null}
+
+      <AppButton title={step === totalSteps ? 'Get Started' : 'Continue'} loading={loading} onPress={handleNext} />
     </ScreenContainer>
   );
 }
 
+function ScreenCopy({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <View>
+      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.subtitle}>{subtitle}</Text>
+    </View>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  keyboardType,
+}: {
+  label: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  placeholder: string;
+  keyboardType?: 'default' | 'numeric';
+}) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      <TextInput
+        keyboardType={keyboardType}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={palette.dim}
+        style={styles.input}
+        value={value}
+      />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  progressRow: {
-    flexDirection: 'row',
+  top: {
+    gap: spacing.sm,
+  },
+  backButton: {
+    alignSelf: 'flex-start',
+    paddingVertical: 4,
+  },
+  backSpacer: {
+    height: 32,
+  },
+  progressTrack: {
+    backgroundColor: palette.border,
+    borderRadius: radius.pill,
+    height: 8,
+    overflow: 'hidden',
+  },
+  progress: {
+    backgroundColor: palette.orange,
+    borderRadius: radius.pill,
+    height: '100%',
+  },
+  stepText: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 13,
+  },
+  block: {
+    gap: spacing.xl,
+  },
+  title: {
+    color: palette.text,
+    fontFamily: typefaces.display,
+    fontSize: 28,
+    fontWeight: '700',
+    letterSpacing: -0.6,
+  },
+  subtitle: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 15,
+    lineHeight: 22,
+    marginTop: 7,
+  },
+  field: {
     gap: 8,
   },
-  progressDot: {
-    backgroundColor: palette.surfaceRaised,
-    borderRadius: 999,
-    flex: 1,
-    height: 5,
-  },
-  progressDotActive: {
-    backgroundColor: palette.orange,
-  },
-  form: {
-    gap: spacing.md,
+  fieldLabel: {
+    color: palette.text,
+    fontFamily: typefaces.body,
+    fontSize: 15,
+    fontWeight: '700',
+    paddingHorizontal: 4,
   },
   input: {
     backgroundColor: palette.surface,
@@ -137,80 +216,60 @@ const styles = StyleSheet.create({
     color: palette.text,
     fontFamily: typefaces.body,
     fontSize: 16,
-    minHeight: 56,
-    paddingHorizontal: 16,
+    minHeight: 54,
+    paddingHorizontal: 14,
   },
-  goalCard: {
-    alignItems: 'center',
-  },
-  bigNumber: {
-    color: palette.text,
-    fontFamily: typefaces.display,
-    fontSize: 64,
-    fontWeight: '900',
-  },
-  goalLabel: {
-    color: palette.textSecondary,
-    fontFamily: typefaces.body,
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  dayGrid: {
+  goalGrid: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: spacing.sm,
   },
-  dayButton: {
+  goalSquare: {
     alignItems: 'center',
+    aspectRatio: 1,
     backgroundColor: palette.card,
     borderColor: palette.border,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    height: 56,
+    flex: 1,
     justifyContent: 'center',
-    width: '22%',
   },
-  dayActive: {
-    backgroundColor: palette.orange,
+  activeSquare: {
+    backgroundColor: palette.surfaceWarm,
     borderColor: palette.orange,
   },
-  dayText: {
-    color: palette.textSecondary,
-    fontFamily: typefaces.body,
-    fontSize: 16,
-    fontWeight: '900',
-  },
-  dayTextActive: {
+  goalNumber: {
     color: palette.text,
+    fontFamily: typefaces.display,
+    fontSize: 28,
+    fontWeight: '700',
   },
-  options: {
+  goalList: {
     gap: spacing.sm,
   },
-  option: {
+  goalCard: {
     backgroundColor: palette.card,
     borderColor: palette.border,
     borderRadius: radius.lg,
     borderWidth: 1,
     padding: spacing.lg,
   },
-  optionActive: {
+  activeCard: {
     backgroundColor: palette.surfaceWarm,
     borderColor: palette.orange,
   },
-  optionText: {
+  goalText: {
     color: palette.text,
-    fontFamily: typefaces.body,
-    fontSize: 16,
-    fontWeight: '900',
+    fontFamily: typefaces.display,
+    fontSize: 18,
+    fontWeight: '700',
   },
-  optionTextActive: {
+  activeText: {
     color: palette.orange,
   },
-  buttonRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  flexButton: {
-    flex: 1,
+  goalSub: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 12,
+    marginTop: 4,
   },
 });

@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { Hash, TrendingUp } from 'lucide-react-native';
 import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 
 import { defaultQuote } from '@/lib/constants';
@@ -32,26 +33,40 @@ export function ShareCardPhoto({
   quote = defaultQuote,
 }: ShareCardPhotoProps) {
   const content = (
-    <LinearGradient colors={['rgba(0,0,0,0.18)', 'rgba(0,0,0,0.42)', 'rgba(0,0,0,0.96)']} style={styles.overlay}>
-      <View style={styles.brandRow}>
+    <LinearGradient colors={['rgba(0,0,0,0.12)', 'rgba(0,0,0,0.44)', 'rgba(0,0,0,0.96)']} style={styles.overlay}>
+      <View style={styles.top}>
         <Text style={styles.brand}>LIFTMAP</Text>
         <Text style={styles.streak}>{streakLabel}</Text>
       </View>
-      <View style={styles.heroCopy}>
+
+      <View style={styles.middle}>
         <Text style={styles.kicker}>{"TODAY'S LIFTMAP"}</Text>
         <Text style={styles.title}>{workoutTitle}</Text>
         <Text style={styles.meta}>
-          {name} | {durationMinutes} min
+          {name} | {durationMinutes} min | {totalSets} sets
         </Text>
       </View>
-      <View style={styles.statGrid}>
-        <ShareStat label="Top Lift" value={`${topLiftWeight || 0} kg`} subtext={topLiftExercise || 'No lift yet'} />
-        <ShareStat label="Volume" value={`${Math.round(totalVolume).toLocaleString()} kg`} />
-        <ShareStat label="Sets" value={`${totalSets}`} />
-      </View>
-      <View style={styles.footer}>
+
+      <View style={styles.bottom}>
+        <LinearGradient colors={[palette.orange, palette.orangeSoft]} style={styles.topLift}>
+          <View style={styles.topLiftHeader}>
+            <Text style={styles.topLiftLabel}>Top Lift</Text>
+            <Hash color="rgba(255,255,255,0.82)" size={18} />
+          </View>
+          <Text style={styles.topLiftName}>{topLiftExercise || 'No lift yet'}</Text>
+          <Text style={styles.topLiftValue}>{topLiftWeight || 0} kg</Text>
+        </LinearGradient>
+
+        <View style={styles.volumeRow}>
+          <View style={styles.volumeLeft}>
+            <TrendingUp color={palette.green} size={18} />
+            <Text style={styles.volumeLabel}>Total Volume</Text>
+          </View>
+          <Text style={styles.volumeValue}>{Math.round(totalVolume).toLocaleString()} kg</Text>
+        </View>
+
         <Text style={styles.focus}>Focus: {focus}</Text>
-        <Text style={styles.quote}>&quot;{quote}&quot;</Text>
+        <Text style={styles.quote}>{`"${quote}"`}</Text>
       </View>
     </LinearGradient>
   );
@@ -65,39 +80,29 @@ export function ShareCardPhoto({
   }
 
   return (
-    <LinearGradient colors={['#2b170d', '#0b0b0c', '#050505']} style={styles.card}>
+    <LinearGradient colors={[palette.surface, palette.card, palette.background]} style={styles.card}>
       {content}
     </LinearGradient>
-  );
-}
-
-function ShareStat({ label, value, subtext }: { label: string; value: string; subtext?: string }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={styles.statLabel}>{label}</Text>
-      <Text style={styles.statValue}>{value}</Text>
-      {subtext ? <Text style={styles.statSubtext}>{subtext}</Text> : null}
-    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: palette.background,
-    borderRadius: 34,
+    borderRadius: 30,
     height: 560,
     overflow: 'hidden',
     width: 315,
   },
   image: {
-    borderRadius: 34,
+    borderRadius: 30,
   },
   overlay: {
     flex: 1,
     justifyContent: 'space-between',
     padding: 24,
   },
-  brandRow: {
+  top: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -106,37 +111,37 @@ const styles = StyleSheet.create({
     color: palette.text,
     fontFamily: typefaces.body,
     fontSize: 13,
-    fontWeight: '900',
+    fontWeight: '700',
     letterSpacing: 2,
   },
   streak: {
-    backgroundColor: 'rgba(34,197,94,0.18)',
-    borderColor: 'rgba(34,197,94,0.45)',
-    borderRadius: 999,
+    backgroundColor: 'rgba(16,185,129,0.16)',
+    borderColor: 'rgba(16,185,129,0.34)',
+    borderRadius: radius.pill,
     borderWidth: 1,
     color: palette.green,
     fontFamily: typefaces.body,
     fontSize: 11,
-    fontWeight: '900',
+    fontWeight: '700',
     overflow: 'hidden',
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
-  heroCopy: {
-    gap: 5,
+  middle: {
+    gap: 6,
   },
   kicker: {
     color: palette.orange,
     fontFamily: typefaces.body,
     fontSize: 11,
-    fontWeight: '900',
+    fontWeight: '700',
     letterSpacing: 1.5,
   },
   title: {
     color: palette.text,
     fontFamily: typefaces.display,
     fontSize: 38,
-    fontWeight: '900',
+    fontWeight: '700',
     letterSpacing: -1.2,
     lineHeight: 40,
   },
@@ -144,57 +149,75 @@ const styles = StyleSheet.create({
     color: palette.textSecondary,
     fontFamily: typefaces.body,
     fontSize: 14,
-    fontWeight: '700',
   },
-  statGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  bottom: {
     gap: spacing.sm,
   },
-  stat: {
-    backgroundColor: 'rgba(24,24,27,0.78)',
-    borderColor: 'rgba(255,255,255,0.14)',
+  topLift: {
     borderRadius: radius.lg,
-    borderWidth: 1,
-    minWidth: '47%',
-    padding: 12,
+    padding: 16,
   },
-  statLabel: {
-    color: palette.textSecondary,
+  topLiftHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  topLiftLabel: {
+    color: 'rgba(255,255,255,0.82)',
     fontFamily: typefaces.body,
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    fontSize: 13,
   },
-  statValue: {
+  topLiftName: {
+    color: palette.text,
+    fontFamily: typefaces.body,
+    fontSize: 16,
+    fontWeight: '700',
+    marginTop: 8,
+  },
+  topLiftValue: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 20,
-    fontWeight: '900',
-    marginTop: 4,
+    fontSize: 34,
+    fontWeight: '700',
   },
-  statSubtext: {
-    color: palette.textSecondary,
-    fontFamily: typefaces.body,
-    fontSize: 11,
-    fontWeight: '800',
-    marginTop: 3,
+  volumeRow: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(10,10,10,0.64)',
+    borderColor: 'rgba(255,255,255,0.12)',
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: 13,
   },
-  footer: {
+  volumeLeft: {
+    alignItems: 'center',
+    flexDirection: 'row',
     gap: 8,
+  },
+  volumeLabel: {
+    color: palette.text,
+    fontFamily: typefaces.body,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  volumeValue: {
+    color: palette.green,
+    fontFamily: typefaces.body,
+    fontSize: 15,
+    fontWeight: '700',
   },
   focus: {
     color: palette.orange,
     fontFamily: typefaces.body,
     fontSize: 12,
-    fontWeight: '900',
+    fontWeight: '700',
   },
   quote: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 19,
-    fontWeight: '900',
-    lineHeight: 25,
+    fontSize: 17,
+    fontWeight: '700',
+    lineHeight: 23,
   },
 });

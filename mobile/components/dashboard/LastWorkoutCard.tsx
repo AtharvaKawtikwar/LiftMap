@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppButton } from '@/components/common/AppButton';
 import { AppCard } from '@/components/common/AppCard';
 import { workoutTypeLabels } from '@/lib/constants';
 import { palette, radius, spacing, typefaces } from '@/src/theme';
@@ -13,106 +12,88 @@ type LastWorkoutCardProps = {
 
 export function LastWorkoutCard({ session }: LastWorkoutCardProps) {
   return (
-    <AppCard style={styles.card}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.eyebrow}>Last Workout</Text>
-          <Text style={styles.title}>{workoutTypeLabels[session.workoutType]}</Text>
+    <Pressable onPress={() => router.push(`/workout/${session.id}/recap`)}>
+      <AppCard style={styles.card}>
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.title}>{workoutTypeLabels[session.workoutType]}</Text>
+            <Text style={styles.meta}>{session.topLiftExercise ? `Top: ${session.topLiftExercise}` : 'Last finished session'}</Text>
+          </View>
+          <View style={styles.right}>
+            <Text style={styles.duration}>{session.durationMinutes} min</Text>
+            <Text style={styles.sets}>{session.totalSets} sets</Text>
+          </View>
         </View>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{session.durationMinutes} min</Text>
+        <View style={styles.progressRow}>
+          <View style={styles.track}>
+            <View style={styles.progress} />
+          </View>
+          <Text style={styles.volume}>{Math.round(session.totalVolume).toLocaleString()} kg</Text>
         </View>
-      </View>
-
-      <View style={styles.grid}>
-        <MiniStat label="Volume" value={`${Math.round(session.totalVolume).toLocaleString()} kg`} />
-        <MiniStat label="Top Lift" value={`${session.topLiftWeight || 0} kg`} subtext={session.topLiftExercise ?? 'No lift yet'} />
-      </View>
-
-      <AppButton title="View Recap" variant="secondary" onPress={() => router.push(`/workout/${session.id}/recap`)} />
-    </AppCard>
-  );
-}
-
-function MiniStat({ label, value, subtext }: { label: string; value: string; subtext?: string }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={styles.statLabel}>{label}</Text>
-      <Text style={styles.statValue}>{value}</Text>
-      {subtext ? <Text style={styles.statSubtext}>{subtext}</Text> : null}
-    </View>
+      </AppCard>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     gap: spacing.md,
+    padding: 20,
   },
   header: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flexDirection: 'row',
     justifyContent: 'space-between',
-  },
-  eyebrow: {
-    color: palette.orange,
-    fontFamily: typefaces.body,
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
   },
   title: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 22,
-    fontWeight: '900',
+    fontSize: 19,
+    fontWeight: '700',
+  },
+  meta: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 13,
     marginTop: 4,
   },
-  badge: {
-    backgroundColor: palette.greenSoft,
-    borderColor: '#166534',
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
+  right: {
+    alignItems: 'flex-end',
   },
-  badgeText: {
-    color: palette.green,
+  duration: {
+    color: palette.text,
     fontFamily: typefaces.body,
-    fontSize: 12,
-    fontWeight: '900',
+    fontSize: 14,
+    fontWeight: '700',
   },
-  grid: {
+  sets: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 13,
+    marginTop: 3,
+  },
+  progressRow: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.sm,
   },
-  stat: {
-    backgroundColor: palette.surface,
-    borderColor: palette.border,
-    borderRadius: radius.md,
-    borderWidth: 1,
+  track: {
+    backgroundColor: palette.border,
+    borderRadius: radius.pill,
     flex: 1,
-    padding: spacing.md,
+    height: 8,
+    overflow: 'hidden',
   },
-  statLabel: {
+  progress: {
+    backgroundColor: palette.green,
+    borderRadius: radius.pill,
+    height: '100%',
+    width: '100%',
+  },
+  volume: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-  },
-  statValue: {
-    color: palette.text,
-    fontFamily: typefaces.body,
-    fontSize: 15,
-    fontWeight: '900',
-    marginTop: 5,
-  },
-  statSubtext: {
-    color: palette.muted,
-    fontFamily: typefaces.body,
-    fontSize: 11,
-    marginTop: 3,
+    fontSize: 12,
+    fontWeight: '700',
   },
 });

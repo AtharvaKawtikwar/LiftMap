@@ -1,7 +1,7 @@
 import { Href, router } from 'expo-router';
 import { ActivityIndicator, Pressable, PressableProps, StyleSheet, Text, ViewStyle } from 'react-native';
 
-import { palette, radius, typefaces } from '@/src/theme';
+import { palette, radius, shadows, typefaces } from '@/src/theme';
 
 type AppButtonProps = PressableProps & {
   title: string;
@@ -41,17 +41,18 @@ export function AppButton({ title, href, loading, variant = 'primary', disabled,
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 54,
     alignItems: 'center',
-    justifyContent: 'center',
     borderRadius: radius.md,
+    justifyContent: 'center',
+    minHeight: 56,
     paddingHorizontal: 18,
   },
   primary: {
     backgroundColor: palette.orange,
+    ...shadows.orange,
   },
   secondary: {
-    backgroundColor: palette.surfaceRaised,
+    backgroundColor: palette.card,
     borderColor: palette.border,
     borderWidth: 1,
   },
@@ -60,8 +61,8 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: typefaces.body,
-    fontSize: 15,
-    fontWeight: '900',
+    fontSize: 16,
+    fontWeight: '700',
   },
   primaryLabel: {
     color: palette.text,
@@ -70,7 +71,7 @@ const styles = StyleSheet.create({
     color: palette.text,
   },
   ghostLabel: {
-    color: palette.orange,
+    color: palette.textSecondary,
   },
   pressed: {
     opacity: 0.82,

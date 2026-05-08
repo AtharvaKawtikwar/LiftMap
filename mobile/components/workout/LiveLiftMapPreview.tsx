@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
-import { AppCard } from '@/components/common/AppCard';
 import { calculateMuscleSummary, calculateTopLift } from '@/lib/calculations';
 import { muscleLabels } from '@/lib/constants';
 import { palette, radius, spacing, typefaces } from '@/src/theme';
@@ -22,85 +22,61 @@ export function LiveLiftMapPreview({ exercises, totalVolume, totalSets }: LiveLi
       .join(' / ') || 'Add exercises to build focus';
 
   return (
-    <AppCard style={styles.card}>
-      <View>
-        <Text style={styles.eyebrow}>Live Card Preview</Text>
-        <Text style={styles.title}>Your LiftMap is building</Text>
+    <LinearGradient colors={['rgba(255,107,53,0.12)', 'rgba(255,107,53,0.04)']} style={styles.card}>
+      <Text style={styles.kicker}>Your LiftMap is building...</Text>
+      <View style={styles.rows}>
+        <PreviewRow label="Top Lift" value={topLift.exerciseName ? `${topLift.exerciseName} | ${topLift.weight} kg` : 'No top lift yet'} />
+        <PreviewRow label="Volume" value={`${Math.round(totalVolume).toLocaleString()} kg`} />
+        <PreviewRow label="Sets" value={`${totalSets}`} />
+        <PreviewRow label="Focus" value={focus} />
       </View>
-
-      <View style={styles.grid}>
-        <PreviewStat label="Top Lift" value={topLift.exerciseName ? `${topLift.weight} kg ${topLift.exerciseName}` : 'No top lift yet'} />
-        <PreviewStat label="Focus" value={focus} />
-        <PreviewStat label="Volume" value={`${Math.round(totalVolume).toLocaleString()} kg`} />
-        <PreviewStat label="Sets" value={`${totalSets}`} />
-      </View>
-    </AppCard>
+    </LinearGradient>
   );
 }
 
-function PreviewStat({ label, value, subtext }: { label: string; value: string; subtext?: string }) {
+function PreviewRow({ label, value }: { label: string; value: string }) {
   return (
-    <View style={styles.stat}>
-      <Text style={styles.statLabel}>{label}</Text>
-      <Text style={styles.statValue}>{value}</Text>
-      {subtext ? <Text style={styles.statSubtext}>{subtext}</Text> : null}
+    <View style={styles.row}>
+      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.value}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    gap: spacing.md,
-  },
-  eyebrow: {
-    color: palette.orange,
-    fontFamily: typefaces.body,
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-  },
-  title: {
-    color: palette.text,
-    fontFamily: typefaces.display,
-    fontSize: 21,
-    fontWeight: '900',
-    marginTop: 4,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  stat: {
-    backgroundColor: palette.surface,
-    borderColor: palette.border,
-    borderRadius: radius.md,
+    borderColor: 'rgba(255,107,53,0.22)',
+    borderRadius: radius.lg,
     borderWidth: 1,
-    flexGrow: 1,
-    minWidth: '46%',
-    padding: spacing.md,
+    gap: spacing.sm,
+    padding: spacing.lg,
   },
-  statLabel: {
+  kicker: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    fontSize: 14,
   },
-  statValue: {
+  rows: {
+    gap: 7,
+  },
+  row: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  label: {
     color: palette.text,
-    fontFamily: typefaces.display,
-    fontSize: 18,
-    fontWeight: '900',
-    marginTop: 5,
-  },
-  statSubtext: {
-    color: palette.orange,
     fontFamily: typefaces.body,
-    fontSize: 12,
-    fontWeight: '900',
-    marginTop: 3,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  value: {
+    color: palette.orange,
+    flex: 1,
+    fontFamily: typefaces.body,
+    fontSize: 14,
+    fontWeight: '700',
+    textAlign: 'right',
   },
 });

@@ -1,18 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Share2 } from 'lucide-react-native';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Share2, Sparkles } from 'lucide-react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/common/AppButton';
 import { AppCard } from '@/components/common/AppCard';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
-import { Header } from '@/components/layout/Header';
 import { MuscleFocusCard } from '@/components/recap/MuscleFocusCard';
 import { WorkoutStats } from '@/components/recap/WorkoutStats';
 import { useWorkout } from '@/contexts/WorkoutContext';
-import { calculateCurrentStreak } from '@/lib/date';
 import { workoutTypeLabels } from '@/lib/constants';
-import { palette, spacing, typefaces } from '@/src/theme';
+import { calculateCurrentStreak } from '@/lib/date';
+import { palette, radius, shadows, spacing, typefaces } from '@/src/theme';
 
 export default function WorkoutRecapScreen() {
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
@@ -36,75 +35,98 @@ export default function WorkoutRecapScreen() {
 
   return (
     <ScreenContainer>
-      <Header eyebrow="Workout Complete" title={workoutTypeLabels[session.workoutType]} subtitle="That is another proof point. Make it visible." />
-
-      <View style={styles.glowCard}>
-        <Text style={styles.complete}>Workout Complete</Text>
-        <Text style={styles.streak}>{streak > 0 ? `${streak} day streak` : 'Streak starts now'}</Text>
+      <View style={styles.hero}>
+        <View style={styles.successIcon}>
+          <Sparkles color={palette.text} size={38} />
+        </View>
+        <Text style={styles.title}>Workout Complete!</Text>
+        <Text style={styles.subtitle}>Another great {workoutTypeLabels[session.workoutType].toLowerCase()} session.</Text>
       </View>
 
-      <WorkoutStats session={session} />
-      <MuscleFocusCard exercises={session.exercises} />
-
-      <AppCard>
-        <Text style={styles.aiTitle}>LiftMap Recap</Text>
-        <Text style={styles.aiCopy}>
-          {session.aiRecap ?? 'You showed up, put in the work, and created another data point your future self can trust.'}
-        </Text>
+      <AppCard style={styles.summaryCard}>
+        <View style={styles.summaryHeader}>
+          <Text style={styles.summaryTitle}>{workoutTypeLabels[session.workoutType]}</Text>
+          <Text style={styles.summarySubtitle}>That is another proof point. Make it visible.</Text>
+        </View>
+        <WorkoutStats session={session} streak={streak} />
       </AppCard>
 
-      <AppButton title="Create Share Card" onPress={() => router.push(`/workout/${session.id}/share`)} />
-      <AppButton title="Back to Home" variant="secondary" onPress={() => router.replace('/(tabs)/dashboard')} />
+      <MuscleFocusCard exercises={session.exercises} />
+
+      <AppCard style={styles.quoteCard}>
+        <Text style={styles.quote}>{`"${session.aiRecap ?? 'Consistency beats perfection. Another rep toward your best self.'}"`}</Text>
+      </AppCard>
+
+      <View style={styles.actions}>
+        <AppButton title="Create Share Card" onPress={() => router.push(`/workout/${session.id}/share`)} />
+        <AppButton title="Back to Home" variant="secondary" onPress={() => router.replace('/(tabs)/dashboard')} />
+      </View>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  glowCard: {
-    backgroundColor: palette.surfaceWarm,
-    borderColor: '#3b2618',
-    borderRadius: 28,
-    borderWidth: 1,
+  hero: {
+    alignItems: 'center',
     gap: spacing.sm,
-    padding: spacing.xl,
-    ...(Platform.OS === 'web'
-      ? { boxShadow: '0 20px 42px rgba(249, 115, 22, 0.2)' }
-      : {
-          shadowColor: palette.orange,
-          shadowOpacity: 0.28,
-          shadowRadius: 26,
-        }),
+    paddingTop: spacing.lg,
   },
-  complete: {
+  successIcon: {
+    alignItems: 'center',
+    backgroundColor: palette.green,
+    borderRadius: radius.pill,
+    height: 80,
+    justifyContent: 'center',
+    marginBottom: 6,
+    width: 80,
+    ...shadows.card,
+  },
+  title: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 34,
-    fontWeight: '900',
+    fontSize: 38,
+    fontWeight: '700',
     letterSpacing: -1,
+    textAlign: 'center',
   },
-  streak: {
-    alignSelf: 'flex-start',
-    backgroundColor: palette.greenSoft,
-    borderRadius: 999,
-    color: palette.green,
+  subtitle: {
+    color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 12,
-    fontWeight: '900',
-    overflow: 'hidden',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    fontSize: 17,
+    textAlign: 'center',
   },
-  aiTitle: {
+  summaryCard: {
+    gap: spacing.lg,
+  },
+  summaryHeader: {
+    alignItems: 'center',
+  },
+  summaryTitle: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 20,
-    fontWeight: '900',
+    fontSize: 22,
+    fontWeight: '700',
   },
-  aiCopy: {
+  summarySubtitle: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
     fontSize: 14,
-    lineHeight: 21,
-    marginTop: 8,
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  quoteCard: {
+    backgroundColor: 'rgba(255,107,53,0.08)',
+    borderColor: 'rgba(255,107,53,0.2)',
+  },
+  quote: {
+    color: palette.text,
+    fontFamily: typefaces.display,
+    fontSize: 18,
+    fontWeight: '700',
+    lineHeight: 25,
+    textAlign: 'center',
+  },
+  actions: {
+    gap: spacing.sm,
   },
 });

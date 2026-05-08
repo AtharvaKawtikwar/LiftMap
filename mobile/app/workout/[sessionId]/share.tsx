@@ -197,7 +197,18 @@ export default function ShareCardScreen() {
 
   return (
     <ScreenContainer>
-      <Header eyebrow="Share Card" title="Make it worth posting" subtitle="Pick a template, add a photo if you want, then save or share." />
+      <View style={styles.header}>
+        <Text style={styles.title}>Share Card</Text>
+        <Text style={styles.subtitle}>Pick a template, add a photo, then save or share.</Text>
+      </View>
+
+      <View style={styles.templateRow}>
+        {templates.map((item) => (
+          <Pressable key={item.id} onPress={() => setTemplate(item.id)} style={[styles.templateButton, template === item.id && styles.templateActive]}>
+            <Text style={[styles.templateText, template === item.id && styles.templateTextActive]}>{item.label}</Text>
+          </Pressable>
+        ))}
+      </View>
 
       <View style={styles.previewWrap}>
         <ViewShot options={{ format: 'png', quality: 1 }}>
@@ -210,14 +221,7 @@ export default function ShareCardScreen() {
       </View>
 
       <AppCard style={styles.controls}>
-        <Text style={styles.controlTitle}>Template</Text>
-        <View style={styles.templateRow}>
-          {templates.map((item) => (
-            <Pressable key={item.id} onPress={() => setTemplate(item.id)} style={[styles.templateButton, template === item.id && styles.templateActive]}>
-              <Text style={[styles.templateText, template === item.id && styles.templateTextActive]}>{item.label}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <Text style={styles.controlTitle}>Customize</Text>
         <AppButton title={photoUri ? 'Change Photo' : 'Pick Photo'} variant="secondary" onPress={pickPhoto} />
         {photoUri ? <AppButton title="Remove Photo" variant="ghost" onPress={() => setPhotoUri(null)} /> : null}
         <View style={styles.captionWrap}>
@@ -242,6 +246,21 @@ export default function ShareCardScreen() {
 }
 
 const styles = StyleSheet.create({
+  header: {
+    gap: 5,
+  },
+  title: {
+    color: palette.text,
+    fontFamily: typefaces.display,
+    fontSize: 30,
+    fontWeight: '700',
+  },
+  subtitle: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 15,
+    lineHeight: 21,
+  },
   previewWrap: {
     alignItems: 'center',
   },
@@ -256,20 +275,17 @@ const styles = StyleSheet.create({
   },
   templateRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 8,
   },
   templateButton: {
     backgroundColor: palette.surface,
-    borderColor: palette.border,
-    borderRadius: radius.md,
-    borderWidth: 1,
+    borderRadius: radius.pill,
+    flex: 1,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   templateActive: {
-    backgroundColor: palette.surfaceWarm,
-    borderColor: palette.orange,
+    backgroundColor: palette.orange,
   },
   templateText: {
     color: palette.textSecondary,
@@ -278,7 +294,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   templateTextActive: {
-    color: palette.orange,
+    color: palette.text,
   },
   captionWrap: {
     gap: 8,

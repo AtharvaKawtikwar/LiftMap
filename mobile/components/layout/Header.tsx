@@ -45,9 +45,9 @@ const styles = StyleSheet.create({
   title: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 34,
-    fontWeight: '900',
-    letterSpacing: -0.9,
+    fontSize: 32,
+    fontWeight: '700',
+    letterSpacing: -0.8,
   },
   subtitle: {
     color: palette.textSecondary,

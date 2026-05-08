@@ -1,3 +1,4 @@
+import { Dumbbell } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { muscleLabels } from '@/lib/constants';
@@ -11,11 +12,11 @@ type TemplateExerciseCardProps = {
 export function TemplateExerciseCard({ exercise }: TemplateExerciseCardProps) {
   return (
     <View style={styles.row}>
-      <View style={styles.dot} />
+      <Dumbbell color={palette.textSecondary} size={16} />
       <View style={styles.copy}>
         <Text style={styles.name}>{exercise.exerciseName}</Text>
         <Text style={styles.meta}>
-          {muscleLabels[exercise.muscleGroup]} • {exercise.sets} x {exercise.reps}
+          {muscleLabels[exercise.muscleGroup]} | {exercise.sets} x {exercise.reps}
         </Text>
       </View>
     </View>
@@ -33,12 +34,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.md,
   },
-  dot: {
-    backgroundColor: palette.orange,
-    borderRadius: 999,
-    height: 9,
-    width: 9,
-  },
   copy: {
     flex: 1,
   },
@@ -46,7 +41,7 @@ const styles = StyleSheet.create({
     color: palette.text,
     fontFamily: typefaces.body,
     fontSize: 14,
-    fontWeight: '900',
+    fontWeight: '700',
   },
   meta: {
     color: palette.textSecondary,

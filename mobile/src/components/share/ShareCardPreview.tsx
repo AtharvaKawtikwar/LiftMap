@@ -73,7 +73,7 @@ export function ShareCardPreview({
             <Text style={styles.statLabel}>PRs</Text>
           </View>
           <View style={styles.stat}>
-            <Text style={styles.statValue}>${profile.costPerWorkout.toFixed(0)}</Text>
+            <Text style={styles.statValue}>₹{profile.costPerWorkout.toFixed(0)}</Text>
             <Text style={styles.statLabel}>cost</Text>
           </View>
         </View>

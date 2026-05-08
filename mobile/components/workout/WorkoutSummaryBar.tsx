@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/common/AppButton';
-import { palette, radius, spacing, typefaces } from '@/src/theme';
+import { palette, radius, shadows, spacing, typefaces } from '@/src/theme';
 
 type WorkoutSummaryBarProps = {
   totalVolume: number;
@@ -36,6 +36,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     gap: spacing.md,
     padding: spacing.md,
+    ...shadows.card,
   },
   stats: {
     flexDirection: 'row',
@@ -44,16 +45,13 @@ const styles = StyleSheet.create({
   label: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    fontSize: 12,
   },
   value: {
     color: palette.text,
     fontFamily: typefaces.display,
     fontSize: 20,
-    fontWeight: '900',
+    fontWeight: '700',
     marginTop: 3,
   },
   button: {

@@ -37,10 +37,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
+    alignSelf: 'center',
     flexGrow: 1,
     gap: spacing.lg,
-    padding: spacing.lg,
-    paddingBottom: spacing.xl,
+    maxWidth: 448,
+    paddingHorizontal: 24,
+    paddingTop: spacing.lg,
+    paddingBottom: 112,
+    width: '100%',
   },
   noPadding: {
     padding: 0,

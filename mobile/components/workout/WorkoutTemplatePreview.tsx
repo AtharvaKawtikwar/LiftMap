@@ -1,3 +1,4 @@
+import { Dumbbell } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { AppCard } from '@/components/common/AppCard';
@@ -10,22 +11,27 @@ type WorkoutTemplatePreviewProps = {
 };
 
 export function WorkoutTemplatePreview({ exercises }: WorkoutTemplatePreviewProps) {
+  if (exercises.length === 0) {
+    return (
+      <AppCard style={styles.card}>
+        <Text style={styles.title}>Template Preview</Text>
+        <Text style={styles.subtitle}>Custom starts empty so you can build freely.</Text>
+      </AppCard>
+    );
+  }
+
   return (
     <AppCard style={styles.card}>
-      <View>
-        <Text style={styles.title}>Suggested Template</Text>
-        <Text style={styles.subtitle}>
-          {exercises.length > 0 ? 'Start with this plan, then adjust weights as you log.' : 'Custom starts empty so you can build freely.'}
-        </Text>
+      <Text style={styles.title}>Template Preview</Text>
+      <View style={styles.list}>
+        {exercises.slice(0, 6).map((exercise) => (
+          <TemplateExerciseCard key={exercise.exerciseName} exercise={exercise} />
+        ))}
       </View>
-
-      {exercises.length > 0 ? (
-        <View style={styles.list}>
-          {exercises.map((exercise) => (
-            <TemplateExerciseCard key={exercise.exerciseName} exercise={exercise} />
-          ))}
-        </View>
-      ) : null}
+      <View style={styles.footerRow}>
+        <Dumbbell color={palette.textSecondary} size={16} />
+        <Text style={styles.footerText}>Weights start at 0 kg so you can log fast.</Text>
+      </View>
     </AppCard>
   );
 }
@@ -37,17 +43,26 @@ const styles = StyleSheet.create({
   title: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 20,
-    fontWeight: '900',
+    fontSize: 18,
+    fontWeight: '700',
   },
   subtitle: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 13,
-    lineHeight: 19,
-    marginTop: 5,
+    fontSize: 14,
+    lineHeight: 20,
   },
   list: {
     gap: spacing.sm,
+  },
+  footerRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  footerText: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 13,
   },
 });

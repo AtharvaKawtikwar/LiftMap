@@ -18,29 +18,23 @@ export function SubscriptionValueCard({ monthlyFee, visitsThisMonth }: Subscript
   return (
     <AppCard style={styles.card}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.eyebrow}>Membership Value</Text>
-          <Text style={styles.title}>{costPerWorkout > 0 ? `₹${Math.round(costPerWorkout)}/workout` : 'Value starts today'}</Text>
-        </View>
         <View style={styles.icon}>
-          <IndianRupee color={palette.orange} size={20} />
+          <IndianRupee color={palette.green} size={22} />
+        </View>
+        <View style={styles.copyWrap}>
+          <Text style={styles.label}>Membership value</Text>
+          <Text style={styles.title}>{costPerWorkout > 0 ? `₹${Math.round(costPerWorkout)}/workout` : 'Value starts today'}</Text>
         </View>
       </View>
 
       <View style={styles.row}>
         <ValuePill label="Visits" value={`${visitsThisMonth}`} />
-        <ValuePill label="Monthly Fee" value={monthlyFee ? `₹${Math.round(monthlyFee)}` : 'Not set'} />
+        <ValuePill label="Monthly fee" value={monthlyFee ? `₹${Math.round(monthlyFee)}` : 'Not set'} />
       </View>
 
-      <Text style={styles.copy}>
-        {visitsThisMonth > 0
-          ? 'Your gym is getting cheaper every visit.'
-          : 'Start your first workout to calculate gym value.'}
-      </Text>
+      <Text style={styles.note}>{visitsThisMonth > 0 ? 'Your gym is getting cheaper every visit.' : 'Start your first workout to calculate gym value.'}</Text>
       {visitsThisMonth > 0 && monthlyFee ? (
-        <Text style={styles.hint}>
-          {visitsToTarget > 0 ? `${visitsToTarget} more visits can bring it below ₹250.` : 'You are already under ₹250 per workout.'}
-        </Text>
+        <Text style={styles.hint}>{visitsToTarget > 0 ? `${visitsToTarget} more visits can bring it below ₹250.` : 'You are already under ₹250 per workout.'}</Text>
       ) : null}
     </AppCard>
   );
@@ -62,73 +56,62 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: spacing.md,
   },
-  eyebrow: {
-    color: palette.orange,
+  icon: {
+    alignItems: 'center',
+    backgroundColor: palette.border,
+    borderRadius: radius.md,
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
+  },
+  copyWrap: {
+    flex: 1,
+  },
+  label: {
+    color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    fontSize: 13,
   },
   title: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 28,
-    fontWeight: '900',
-    letterSpacing: -0.8,
-    marginTop: 4,
-  },
-  icon: {
-    alignItems: 'center',
-    backgroundColor: palette.surfaceWarm,
-    borderColor: '#3b2618',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    height: 46,
-    justifyContent: 'center',
-    width: 46,
+    fontSize: 22,
+    fontWeight: '700',
+    marginTop: 2,
   },
   row: {
     flexDirection: 'row',
     gap: spacing.sm,
   },
   pill: {
-    backgroundColor: palette.surface,
-    borderColor: palette.border,
+    backgroundColor: palette.background,
     borderRadius: radius.md,
-    borderWidth: 1,
     flex: 1,
     padding: spacing.md,
   },
   pillLabel: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    fontSize: 12,
   },
   pillValue: {
     color: palette.text,
     fontFamily: typefaces.body,
     fontSize: 15,
-    fontWeight: '900',
+    fontWeight: '700',
     marginTop: 4,
   },
-  copy: {
+  note: {
     color: palette.text,
     fontFamily: typefaces.body,
     fontSize: 14,
-    fontWeight: '900',
-    lineHeight: 20,
   },
   hint: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
     fontSize: 13,
     lineHeight: 19,
-    marginTop: -6,
   },
 });

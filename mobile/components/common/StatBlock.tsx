@@ -25,13 +25,13 @@ export function StatBlock({ label, value, subtext, icon }: StatBlockProps) {
 
 const styles = StyleSheet.create({
   stat: {
-    flex: 1,
-    minWidth: '46%',
-    backgroundColor: palette.surface,
+    backgroundColor: palette.background,
     borderColor: palette.border,
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
+    flex: 1,
     gap: 6,
+    minWidth: '46%',
     padding: spacing.md,
   },
   topRow: {
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     color: palette.text,
     fontFamily: typefaces.display,
     fontSize: 24,
-    fontWeight: '900',
+    fontWeight: '700',
   },
   subtext: {
     color: palette.muted,

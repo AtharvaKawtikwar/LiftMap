@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
+import { ChevronRight, IndianRupee, MapPin, Target, User } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { AppButton } from '@/components/common/AppButton';
 import { AppCard } from '@/components/common/AppCard';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
-import { Header } from '@/components/layout/Header';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWorkout } from '@/contexts/WorkoutContext';
 import { calculateCostPerWorkout, countWorkoutsThisMonth } from '@/lib/calculations';
@@ -78,49 +80,56 @@ export default function ProfileScreen() {
 
   return (
     <ScreenContainer>
-      <Header eyebrow="Profile" title="Your LiftMap" subtitle="Identity, preferences, and the value of showing up." />
+      <Text style={styles.title}>Profile</Text>
 
-      <AppCard style={styles.identity}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{displayName[0]?.toUpperCase() ?? 'A'}</Text>
-        </View>
+      <View style={styles.identity}>
+        <LinearGradient colors={[palette.orange, palette.orangeSoft]} style={styles.avatar}>
+          <User color={palette.text} size={34} />
+        </LinearGradient>
         <View style={styles.identityCopy}>
           <Text style={styles.name}>{displayName}</Text>
           <Text style={styles.handle}>{displayGym}</Text>
-          <Text style={styles.profileMeta}>
-            {displayWeeklyGoal}x weekly • {displayGoal}
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Gym Details</Text>
+        <InfoRow icon={<MapPin color={palette.textSecondary} size={20} />} label="Gym" value={displayGym} />
+        <InfoRow icon={<IndianRupee color={palette.green} size={20} />} label="Monthly Fee" value={profile?.monthly_fee ? `₹${Math.round(profile.monthly_fee)}/month` : 'Not set'} />
+        <InfoRow icon={<Target color={palette.orange} size={20} />} label="Weekly Goal" value={`${displayWeeklyGoal}x per week`} />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>This Month</Text>
+        <View style={styles.monthGrid}>
+          <AppCard style={styles.monthCard}>
+            <Text style={styles.monthValue}>{visitsThisMonth}</Text>
+            <Text style={styles.monthLabel}>Workouts</Text>
+          </AppCard>
+          <AppCard style={styles.monthCard}>
+            <Text style={[styles.monthValue, styles.greenText]}>{costPerWorkout > 0 ? `₹${Math.round(costPerWorkout)}` : '₹0'}</Text>
+            <Text style={styles.monthLabel}>Per Workout</Text>
+          </AppCard>
+        </View>
+        <AppCard style={styles.valueCallout}>
+          <Text style={styles.valueCopy}>
+            {visitsThisMonth > 0 ? "You've made your membership worth it." : 'Log your first monthly visit to calculate gym value.'}
           </Text>
-        </View>
-      </AppCard>
-
-      <AppCard style={styles.valueCard}>
-        <Text style={styles.eyebrow}>Membership Value</Text>
-        <Text style={styles.valueTitle}>{costPerWorkout > 0 ? `₹${Math.round(costPerWorkout)}/workout` : 'Value starts after visit one'}</Text>
-        <View style={styles.valueGrid}>
-          <ProfilePill label="Visits" value={`${visitsThisMonth}`} />
-          <ProfilePill label="Monthly Fee" value={profile?.monthly_fee ? `₹${Math.round(profile.monthly_fee)}` : 'Not set'} />
-        </View>
-        <Text style={styles.valueHint}>
-          {visitsThisMonth === 0
-            ? 'Log your first monthly visit to calculate gym value.'
-            : visitsToTarget > 0
+          <Text style={styles.valueHint}>
+            {visitsThisMonth > 0 && visitsToTarget > 0
               ? `${visitsToTarget} more visits can bring it below ₹250.`
-              : 'Nice. You are already under ₹250 per workout.'}
-        </Text>
-      </AppCard>
-
-      <AppCard style={styles.preferences}>
-        <Text style={styles.cardTitle}>Training Preferences</Text>
-        <PreferenceRow label="Weekly Goal" value={`${displayWeeklyGoal}x/week`} />
-        <PreferenceRow label="Fitness Goal" value={displayGoal} />
-        <PreferenceRow label="Gym" value={displayGym} />
-      </AppCard>
+              : visitsThisMonth > 0
+                ? 'You are already under ₹250 per workout.'
+                : `${displayGoal} starts with one workout.`}
+          </Text>
+        </AppCard>
+      </View>
 
       <AppButton title={editing ? 'Cancel Edit' : 'Edit Profile'} variant="secondary" onPress={() => setEditing((value) => !value)} />
 
       {editing ? (
         <AppCard style={styles.form}>
-          <Text style={styles.cardTitle}>Edit Profile</Text>
+          <Text style={styles.sectionTitle}>Edit Profile</Text>
           <TextInput placeholder="Full name" placeholderTextColor={palette.dim} style={styles.input} value={fullName} onChangeText={setFullName} />
           <TextInput placeholder="Gym name" placeholderTextColor={palette.dim} style={styles.input} value={gymName} onChangeText={setGymName} />
           <View style={styles.inputRow}>
@@ -152,48 +161,44 @@ export default function ProfileScreen() {
         </AppCard>
       ) : null}
 
-      <AppButton title="Log Out" variant="secondary" onPress={handleLogout} style={styles.logoutButton} />
+      <AppButton title="Sign Out" variant="secondary" onPress={handleLogout} style={styles.logoutButton} />
     </ScreenContainer>
   );
 }
 
-function ProfilePill({ label, value }: { label: string; value: string }) {
+function InfoRow({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
-    <View style={styles.pill}>
-      <Text style={styles.pillLabel}>{label}</Text>
-      <Text style={styles.pillValue}>{value}</Text>
-    </View>
-  );
-}
-
-function PreferenceRow({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.preferenceRow}>
-      <Text style={styles.preferenceLabel}>{label}</Text>
-      <Text style={styles.preferenceValue}>{value}</Text>
-    </View>
+    <AppCard style={styles.infoRow}>
+      <View style={styles.infoIcon}>{icon}</View>
+      <View style={styles.infoCopy}>
+        <Text style={styles.infoLabel}>{label}</Text>
+        <Text style={styles.infoValue}>{value}</Text>
+      </View>
+      <ChevronRight color={palette.textSecondary} size={20} />
+    </AppCard>
   );
 }
 
 const styles = StyleSheet.create({
+  title: {
+    color: palette.text,
+    fontFamily: typefaces.display,
+    fontSize: 32,
+    fontWeight: '700',
+    letterSpacing: -0.8,
+  },
   identity: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.md,
+    marginBottom: 2,
   },
   avatar: {
     alignItems: 'center',
-    backgroundColor: palette.orange,
     borderRadius: 22,
-    height: 68,
+    height: 80,
     justifyContent: 'center',
-    width: 68,
-  },
-  avatarText: {
-    color: palette.text,
-    fontFamily: typefaces.display,
-    fontSize: 28,
-    fontWeight: '900',
+    width: 80,
   },
   identityCopy: {
     flex: 1,
@@ -201,8 +206,8 @@ const styles = StyleSheet.create({
   name: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 24,
-    fontWeight: '900',
+    fontSize: 25,
+    fontWeight: '700',
   },
   handle: {
     color: palette.textSecondary,
@@ -210,94 +215,83 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 4,
   },
-  profileMeta: {
-    color: palette.orange,
-    fontFamily: typefaces.body,
-    fontSize: 12,
-    fontWeight: '900',
-    marginTop: 6,
-  },
-  valueCard: {
-    gap: spacing.md,
-  },
-  eyebrow: {
-    color: palette.orange,
-    fontFamily: typefaces.body,
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-  },
-  valueTitle: {
-    color: palette.text,
-    fontFamily: typefaces.display,
-    fontSize: 30,
-    fontWeight: '900',
-    letterSpacing: -0.9,
-  },
-  valueGrid: {
-    flexDirection: 'row',
+  section: {
     gap: spacing.sm,
   },
-  pill: {
-    backgroundColor: palette.surface,
-    borderColor: palette.border,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    flex: 1,
-    padding: spacing.md,
+  sectionTitle: {
+    color: palette.text,
+    fontFamily: typefaces.display,
+    fontSize: 18,
+    fontWeight: '700',
   },
-  pillLabel: {
+  infoRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.md,
+    padding: 18,
+  },
+  infoIcon: {
+    alignItems: 'center',
+    backgroundColor: palette.border,
+    borderRadius: radius.md,
+    height: 42,
+    justifyContent: 'center',
+    width: 42,
+  },
+  infoCopy: {
+    flex: 1,
+  },
+  infoLabel: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    fontSize: 13,
   },
-  pillValue: {
+  infoValue: {
     color: palette.text,
     fontFamily: typefaces.body,
-    fontSize: 14,
-    fontWeight: '900',
+    fontSize: 15,
+    fontWeight: '700',
+    marginTop: 3,
+  },
+  monthGrid: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  monthCard: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  monthValue: {
+    color: palette.text,
+    fontFamily: typefaces.display,
+    fontSize: 31,
+    fontWeight: '700',
+  },
+  greenText: {
+    color: palette.green,
+  },
+  monthLabel: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 13,
     marginTop: 4,
+  },
+  valueCallout: {
+    backgroundColor: palette.greenSoft,
+    borderColor: 'rgba(16,185,129,0.24)',
+  },
+  valueCopy: {
+    color: palette.text,
+    fontFamily: typefaces.body,
+    fontSize: 15,
+    fontWeight: '700',
   },
   valueHint: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
     fontSize: 13,
     lineHeight: 19,
-  },
-  preferences: {
-    gap: spacing.md,
-  },
-  cardTitle: {
-    color: palette.text,
-    fontFamily: typefaces.display,
-    fontSize: 20,
-    fontWeight: '900',
-  },
-  preferenceRow: {
-    alignItems: 'center',
-    borderTopColor: palette.border,
-    borderTopWidth: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingTop: spacing.md,
-  },
-  preferenceLabel: {
-    color: palette.textSecondary,
-    fontFamily: typefaces.body,
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  preferenceValue: {
-    color: palette.text,
-    flexShrink: 1,
-    fontFamily: typefaces.body,
-    fontSize: 14,
-    fontWeight: '900',
-    textAlign: 'right',
+    marginTop: 8,
   },
   form: {
     gap: spacing.md,
@@ -327,27 +321,23 @@ const styles = StyleSheet.create({
   },
   chip: {
     backgroundColor: palette.surface,
-    borderColor: palette.border,
-    borderRadius: 999,
-    borderWidth: 1,
+    borderRadius: radius.pill,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
   chipActive: {
     backgroundColor: palette.orange,
-    borderColor: palette.orange,
   },
   chipText: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
     fontSize: 12,
-    fontWeight: '900',
+    fontWeight: '700',
   },
   chipTextActive: {
     color: palette.text,
   },
   logoutButton: {
-    backgroundColor: '#240c0d',
-    borderColor: '#7a2424',
+    borderColor: '#5c1f1f',
   },
 });

@@ -1,15 +1,15 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/common/AppButton';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
-import { Header } from '@/components/layout/Header';
 import { WorkoutTemplatePreview } from '@/components/workout/WorkoutTemplatePreview';
 import { WorkoutTypeSelector } from '@/components/workout/WorkoutTypeSelector';
 import { useWorkout } from '@/contexts/WorkoutContext';
 import { getDefaultTemplateForWorkoutType } from '@/lib/exercise-library';
 import type { WorkoutType } from '@/types/workout';
+import { palette, typefaces } from '@/src/theme';
 
 export default function StartWorkoutScreen() {
   const [selectedWorkoutType, setSelectedWorkoutType] = useState<WorkoutType>('push');
@@ -39,11 +39,10 @@ export default function StartWorkoutScreen() {
 
   return (
     <ScreenContainer>
-      <Header
-        eyebrow="Start Session"
-        title="What are you training today?"
-        subtitle="Pick a split, start with a template, or build your own LiftMap."
-      />
+      <View>
+        <Text style={styles.title}>Start Workout</Text>
+        <Text style={styles.subtitle}>Pick a split, start with a template, or build your own LiftMap.</Text>
+      </View>
       <WorkoutTypeSelector selected={selectedWorkoutType} onSelect={setSelectedWorkoutType} />
       <WorkoutTemplatePreview exercises={template} />
       {hasTemplate ? (
@@ -58,3 +57,20 @@ export default function StartWorkoutScreen() {
     </ScreenContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  title: {
+    color: palette.text,
+    fontFamily: typefaces.display,
+    fontSize: 30,
+    fontWeight: '700',
+    letterSpacing: -0.6,
+  },
+  subtitle: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 15,
+    lineHeight: 21,
+    marginTop: 6,
+  },
+});

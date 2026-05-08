@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
   },
   icon: {
     alignItems: 'center',
-    backgroundColor: palette.surfaceWarm,
+    backgroundColor: palette.surface,
     borderRadius: 999,
     height: 54,
     justifyContent: 'center',
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     color: palette.text,
     fontFamily: typefaces.display,
     fontSize: 22,
-    fontWeight: '900',
+    fontWeight: '700',
     textAlign: 'center',
   },
   description: {

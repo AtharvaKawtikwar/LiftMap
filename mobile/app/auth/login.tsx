@@ -1,14 +1,13 @@
 import { Link, router } from 'expo-router';
+import { Dumbbell } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AppButton } from '@/components/common/AppButton';
-import { AppCard } from '@/components/common/AppCard';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
-import { Header } from '@/components/layout/Header';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabaseEnvError } from '@/lib/supabase';
-import { palette, radius, spacing, typefaces } from '@/src/theme';
+import { palette, radius, shadows, spacing, typefaces } from '@/src/theme';
 
 export default function LoginScreen() {
   const { signIn, isDemoMode } = useAuth();
@@ -35,47 +34,98 @@ export default function LoginScreen() {
 
   return (
     <ScreenContainer contentStyle={styles.screen}>
-      <Header eyebrow="Welcome back" title="Sign in" subtitle="Continue your streak and turn today into another visible win." />
+      <View style={styles.brand}>
+        <View style={styles.logo}>
+          <Dumbbell color={palette.text} size={40} strokeWidth={2.6} />
+        </View>
+        <Text style={styles.appName}>LiftMap</Text>
+        <Text style={styles.tagline}>Track workouts. Build streaks. Share proof.</Text>
+      </View>
 
-      <AppCard style={styles.form}>
+      <View style={styles.form}>
         {isDemoMode ? <Text style={styles.demo}>{supabaseEnvError} Demo mode still lets you explore the full flow.</Text> : null}
         {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
+        <FieldLabel label="Email" />
         <TextInput
           autoCapitalize="none"
           keyboardType="email-address"
           onChangeText={setEmail}
-          placeholder="Email"
+          placeholder="you@example.com"
           placeholderTextColor={palette.dim}
+          returnKeyType="next"
           style={styles.input}
           value={email}
         />
+        <FieldLabel label="Password" />
         <TextInput
           onChangeText={setPassword}
           placeholder="Password"
           placeholderTextColor={palette.dim}
+          returnKeyType="done"
           secureTextEntry
           style={styles.input}
           value={password}
         />
-        <AppButton title={isDemoMode ? 'Continue in Demo Mode' : 'Sign In'} loading={busy} onPress={handleLogin} />
-      </AppCard>
+      </View>
 
-      <View style={styles.linkRow}>
-        <Text style={styles.muted}>New here? </Text>
-        <Link href="/auth/signup">
-          <Text style={styles.link}>Create account</Text>
-        </Link>
+      <View style={styles.actions}>
+        <AppButton title={isDemoMode ? 'Continue in Demo Mode' : 'Sign In'} loading={busy} onPress={handleLogin} />
+        <View style={styles.linkRow}>
+          <Text style={styles.muted}>New here? </Text>
+          <Link href="/auth/signup">
+            <Text style={styles.link}>Create account</Text>
+          </Link>
+        </View>
       </View>
     </ScreenContainer>
   );
+}
+
+function FieldLabel({ label }: { label: string }) {
+  return <Text style={styles.fieldLabel}>{label}</Text>;
 }
 
 const styles = StyleSheet.create({
   screen: {
     justifyContent: 'center',
   },
+  brand: {
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  logo: {
+    alignItems: 'center',
+    backgroundColor: palette.orange,
+    borderRadius: 28,
+    height: 80,
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+    width: 80,
+    ...shadows.orange,
+  },
+  appName: {
+    color: palette.text,
+    fontFamily: typefaces.display,
+    fontSize: 42,
+    fontWeight: '700',
+    letterSpacing: -1.2,
+  },
+  tagline: {
+    color: palette.textSecondary,
+    fontFamily: typefaces.body,
+    fontSize: 15,
+    textAlign: 'center',
+  },
   form: {
-    gap: spacing.md,
+    gap: 9,
+    marginTop: spacing.lg,
+  },
+  fieldLabel: {
+    color: palette.text,
+    fontFamily: typefaces.body,
+    fontSize: 15,
+    fontWeight: '700',
+    paddingHorizontal: 4,
   },
   input: {
     backgroundColor: palette.surface,
@@ -85,8 +135,8 @@ const styles = StyleSheet.create({
     color: palette.text,
     fontFamily: typefaces.body,
     fontSize: 16,
-    minHeight: 56,
-    paddingHorizontal: 16,
+    minHeight: 52,
+    paddingHorizontal: 14,
   },
   demo: {
     color: palette.textSecondary,
@@ -98,11 +148,15 @@ const styles = StyleSheet.create({
     color: palette.red,
     fontFamily: typefaces.body,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '700',
+  },
+  actions: {
+    gap: spacing.sm,
   },
   linkRow: {
     flexDirection: 'row',
     justifyContent: 'center',
+    paddingVertical: 8,
   },
   muted: {
     color: palette.textSecondary,
@@ -110,9 +164,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   link: {
-    color: palette.orange,
+    color: palette.text,
     fontFamily: typefaces.body,
     fontSize: 14,
-    fontWeight: '900',
+    fontWeight: '700',
   },
 });

@@ -1,45 +1,45 @@
 import { Platform } from 'react-native';
 
 export const palette = {
-  background: '#050505',
-  backgroundSoft: '#0b0b0c',
-  surface: '#111111',
-  surfaceRaised: '#18181B',
-  surfaceWarm: '#1c130d',
-  card: '#18181B',
-  border: '#27272A',
-  borderStrong: '#3F3F46',
-  text: '#FAFAFA',
-  textSecondary: '#A1A1AA',
-  muted: '#71717A',
-  dim: '#52525B',
-  orange: '#F97316',
-  orangeDeep: '#EA580C',
-  orangeSoft: '#F97316',
-  green: '#22C55E',
-  greenSoft: '#14532D',
+  background: '#0a0a0a',
+  backgroundSoft: '#101010',
+  surface: '#1a1a1a',
+  surfaceRaised: '#1f1f1f',
+  surfaceWarm: 'rgba(255,107,53,0.08)',
+  card: '#141414',
+  border: '#262626',
+  borderStrong: '#333333',
+  text: '#ffffff',
+  textSecondary: '#888888',
+  muted: '#666666',
+  dim: '#737373',
+  orange: '#ff6b35',
+  orangeDeep: '#f15f2b',
+  orangeSoft: '#ff8c61',
+  green: '#10b981',
+  greenSoft: 'rgba(16,185,129,0.12)',
   yellow: '#f5c542',
-  red: '#ff4b4b',
+  red: '#ef4444',
   teal: '#38cfc3',
   black: '#000000',
   white: '#ffffff',
 };
 
 export const gradients = {
-  burn: [palette.orange, palette.green] as const,
-  action: [palette.orange, palette.orange] as const,
-  mint: [palette.green, palette.greenSoft] as const,
-  night: [palette.surface, palette.surface] as const,
-  coal: [palette.surface, palette.surface] as const,
-  achievement: [palette.surface, palette.surface] as const,
-  cardGlow: [palette.surface, palette.surface] as const,
+  burn: [palette.orange, palette.orangeSoft] as const,
+  action: [palette.orange, palette.orangeSoft] as const,
+  mint: [palette.green, '#34d399'] as const,
+  night: [palette.card, palette.surface] as const,
+  coal: [palette.surface, palette.card] as const,
+  achievement: [palette.card, palette.surface] as const,
+  cardGlow: ['rgba(255,107,53,0.16)', palette.card] as const,
 };
 
 export const radius = {
-  sm: 10,
-  md: 14,
-  lg: 18,
-  xl: 22,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
   pill: 999,
 };
 
@@ -70,6 +70,31 @@ export const typefaces = {
     android: 'monospace',
     web: 'SFMono-Regular, Menlo, monospace',
     default: 'monospace',
+  }),
+};
+
+export const shadows = {
+  orange: Platform.select({
+    web: { boxShadow: '0 18px 36px rgba(255, 107, 53, 0.22)' },
+    ios: {
+      shadowColor: palette.orange,
+      shadowOffset: { width: 0, height: 12 },
+      shadowOpacity: 0.24,
+      shadowRadius: 22,
+    },
+    android: { elevation: 8 },
+    default: {},
+  }),
+  card: Platform.select({
+    web: { boxShadow: '0 16px 32px rgba(0, 0, 0, 0.24)' },
+    ios: {
+      shadowColor: palette.black,
+      shadowOffset: { width: 0, height: 12 },
+      shadowOpacity: 0.18,
+      shadowRadius: 22,
+    },
+    android: { elevation: 4 },
+    default: {},
   }),
 };
 
