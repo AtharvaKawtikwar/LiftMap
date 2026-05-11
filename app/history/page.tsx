@@ -1,304 +1,139 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  CalendarDays,
-  Clock3,
-  Flame,
-  ListFilter,
-  TrendingUp,
-  Trophy,
-} from 'lucide-react';
+import { Calendar, Hash, Image as ImageIcon, Timer, TrendingUp } from 'lucide-react';
 
-import {
-  ErrorScreen,
-  LoadingScreen,
-  PhoneShell,
-  StatTile,
-} from '@/components/gymstreak/ui';
-import {
-  calculateCurrentStreak,
-  countWorkoutsThisMonth,
-} from '@/lib/streak-calculations';
-import { createClient } from '@/lib/supabase/client';
-import { cn } from '@/lib/utils';
-import { WorkoutSession } from '@/types/workout';
+import { EmptyState } from '@/components/liftmap/common/EmptyState';
+import { ScreenContainer } from '@/components/liftmap/common/ScreenContainer';
+import { CenteredLoader } from '@/components/liftmap/layout/CenteredLoader';
+import { TabScreen } from '@/components/liftmap/layout/TabScreen';
+import { useAuth } from '@/contexts/AuthContext';
+import { useWorkout } from '@/contexts/WorkoutContext';
+import { getSuggestedNextWorkout } from '@/lib/liftmap/calculations';
+import { workoutTypeLabels } from '@/lib/liftmap/constants';
+import { formatShortDate } from '@/lib/liftmap/date';
+import type { WorkoutSessionWithExercises, WorkoutType } from '@/lib/liftmap/types';
 
-const workoutTypes = [
-  { value: 'all', label: 'All' },
-  { value: 'push', label: 'Push' },
-  { value: 'pull', label: 'Pull' },
-  { value: 'legs', label: 'Legs' },
-  { value: 'full_body', label: 'Full' },
-  { value: 'cardio', label: 'Cardio' },
-  { value: 'custom', label: 'Custom' },
+type Filter = 'all' | WorkoutType;
+
+const filters: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'push', label: 'Push' },
+  { id: 'pull', label: 'Pull' },
+  { id: 'legs', label: 'Legs' },
 ];
 
-const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-function formatDuration(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const mins = minutes % 60;
-  if (hours > 0) return `${hours}h${mins ? ` ${mins}m` : ''}`;
-  return `${mins}m`;
-}
-
-function formatDate(dateString: string) {
-  return new Date(dateString).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-  });
-}
-
-function startOfWeek(date: Date) {
-  const copy = new Date(date);
-  const day = copy.getDay();
-  const diff = copy.getDate() - day + (day === 0 ? -6 : 1);
-  copy.setDate(diff);
-  copy.setHours(0, 0, 0, 0);
-  return copy;
-}
-
-function InsightCard({
-  label,
-  value,
-  icon: Icon,
-  tone = 'orange',
-}: {
-  label: string;
-  value: string;
-  icon: typeof CalendarDays;
-  tone?: 'orange' | 'green';
-}) {
-  return (
-    <div className="flex items-center justify-between rounded-[14px] border border-[#2a2a2a] bg-[#191919] p-5">
-      <div>
-        <p className="text-[16px] text-[#b7beca]">{label}</p>
-        <h3 className="mt-2 text-[20px] font-black tracking-[-0.04em]">{value}</h3>
-      </div>
-      <div
-        className={cn(
-          'flex size-[54px] items-center justify-center rounded-[16px]',
-          tone === 'green' ? 'bg-[#002a17] text-[#00f080]' : 'bg-[#2a140e] text-[#ff6333]'
-        )}
-      >
-        <Icon className="size-7" strokeWidth={2.4} />
-      </div>
-    </div>
-  );
-}
-
 export default function HistoryPage() {
-  const [sessions, setSessions] = useState<WorkoutSession[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState('all');
   const router = useRouter();
+  const { loading, isDemoMode, session, profile } = useAuth();
+  const { completedSessions, loadCompletedSessions } = useWorkout();
+  const [filter, setFilter] = useState<Filter>('all');
 
   useEffect(() => {
-    const fetchSessions = async () => {
-      try {
-        const supabase = createClient();
-        const {
-          data: { user },
-          error: userError,
-        } = await supabase.auth.getUser();
+    if (!loading && !isDemoMode && !session) {
+      router.replace('/auth/login');
+      return;
+    }
+    if (!loading && !isDemoMode && !profile) {
+      router.replace('/onboarding');
+    }
+  }, [isDemoMode, loading, profile, router, session]);
 
-        if (userError || !user) {
-          router.push('/auth/login');
-          return;
-        }
+  useEffect(() => {
+    loadCompletedSessions().catch((error) => window.alert(`Could not load history: ${error.message}`));
+  }, [loadCompletedSessions]);
 
-        const { data: sessionsData, error: sessionsError } = await supabase
-          .from('workout_sessions')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('status', 'completed')
-          .order('started_at', { ascending: false });
+  const filtered = completedSessions.filter((sessionItem) => filter === 'all' || sessionItem.workoutType === filter);
+  const nextWorkout = getSuggestedNextWorkout(completedSessions[0]?.workoutType);
 
-        if (sessionsError) {
-          setError('Failed to load workout history');
-          return;
-        }
-
-        setSessions(sessionsData || []);
-      } catch {
-        setError('An unexpected error occurred');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchSessions();
-  }, [router]);
-
-  const stats = useMemo(() => {
-    const now = new Date();
-    const weekStart = startOfWeek(now);
-    const weekEnd = new Date(weekStart);
-    weekEnd.setDate(weekStart.getDate() + 7);
-
-    const weeklyCounts = Array.from({ length: 7 }, (_, index) => {
-      const dayStart = new Date(weekStart);
-      dayStart.setDate(weekStart.getDate() + index);
-      const dayEnd = new Date(dayStart);
-      dayEnd.setDate(dayStart.getDate() + 1);
-
-      return sessions.filter((session) => {
-        const started = new Date(session.started_at);
-        return started >= dayStart && started < dayEnd;
-      }).length;
-    });
-
-    const thisWeek = weeklyCounts.reduce((sum, count) => sum + count, 0);
-    const totalMinutes = sessions.reduce((sum, session) => sum + (session.duration_minutes || 0), 0);
-    const currentStreak = calculateCurrentStreak(sessions);
-    const bestStreak = Math.max(currentStreak, sessions.length);
-    const monthlyWorkouts = countWorkoutsThisMonth(sessions);
-    const mostActiveDayIndex = weeklyCounts.indexOf(Math.max(...weeklyCounts));
-    const mostActiveDay = mostActiveDayIndex >= 0 ? weekdays[mostActiveDayIndex] : 'Tuesday';
-    const avgMinutes = sessions.length ? Math.round(totalMinutes / sessions.length) : 0;
-    const consistency = Math.min(Math.round((monthlyWorkouts / 12) * 100), 100);
-
-    return {
-      weeklyCounts,
-      thisWeek,
-      totalMinutes,
-      currentStreak,
-      bestStreak,
-      mostActiveDay,
-      avgMinutes,
-      consistency,
-    };
-  }, [sessions]);
-
-  const filteredSessions =
-    activeTab === 'all' ? sessions : sessions.filter((session) => session.workout_type === activeTab);
-
-  if (loading) return <LoadingScreen label="Loading stats" />;
-  if (error) return <ErrorScreen message={error} />;
+  if (loading) {
+    return <CenteredLoader label="Loading history" />;
+  }
 
   return (
-    <PhoneShell activeTab="stats" className="px-6 pt-10">
-      <h1 className="mb-7 text-[31px] font-black leading-none tracking-[-0.06em]">Your Stats</h1>
+    <TabScreen>
+      <ScreenContainer>
+        <h1 className="text-[32px] font-bold tracking-[-0.05em] text-white">History</h1>
 
-      <section className="grid grid-cols-2 gap-[18px]">
-        <StatTile icon={Flame} value={stats.currentStreak} label="Current Streak" gradient />
-        <StatTile icon={Trophy} value={stats.bestStreak} label="Best Streak" tone="green" />
-        <StatTile icon={CalendarDays} value={sessions.length} label="Total Workouts" />
-        <StatTile icon={Clock3} value={`${Math.round(stats.totalMinutes / 60)}h`} label="Total Time" tone="green" />
-      </section>
-
-      <section className="mt-8 rounded-[16px] border border-[#2a2a2a] bg-[#191919] p-6">
-        <h2 className="text-[22px] font-black tracking-[-0.04em]">This Week</h2>
-        <div className="mt-7 flex h-[178px] items-end justify-between border-b border-l border-[#777] pl-3">
-          {stats.weeklyCounts.map((count, index) => (
-            <div key={weekdays[index]} className="flex h-full w-8 flex-col justify-end gap-2">
-              <div
-                className="w-7 rounded-t-[9px] bg-[#ff6333]"
-                style={{ height: `${Math.max(count * 60, count ? 28 : 0)}px` }}
-              />
-              <span className="translate-y-7 text-center text-[13px] text-[#b7beca]">{weekdays[index]}</span>
-            </div>
-          ))}
-        </div>
-        <p className="mt-13 text-[16px] text-[#b7beca]">
-          {stats.thisWeek} workouts completed{' '}
-          <span className="font-black text-[#00f080]">+25% from last week</span>
-        </p>
-      </section>
-
-      <section className="mt-7 rounded-[16px] border border-[#2a2a2a] bg-[#191919] p-6">
-        <h2 className="text-[22px] font-black tracking-[-0.04em]">Streak Trend</h2>
-        <svg className="mt-5 h-[150px] w-full overflow-visible" viewBox="0 0 320 150" role="img" aria-label="Streak trend">
-          <line x1="30" y1="10" x2="30" y2="125" stroke="#777" />
-          <line x1="30" y1="125" x2="300" y2="125" stroke="#777" />
-          <polyline
-            points={`30,${105 - stats.currentStreak * 2} 110,${98 - stats.currentStreak * 2} 210,${90 - stats.currentStreak * 2} 300,${98 - stats.currentStreak * 2}`}
-            fill="none"
-            stroke="#00f080"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {[30, 110, 210, 300].map((x, index) => (
-            <circle
-              key={x}
-              cx={x}
-              cy={[105, 98, 90, 98][index] - stats.currentStreak * 2}
-              r="7"
-              fill="#00f080"
-            />
-          ))}
-          {['W1', 'W2', 'W3', 'W4'].map((label, index) => (
-            <text key={label} x={[22, 102, 202, 292][index]} y="146" fill="#b7beca" fontSize="14">
-              {label}
-            </text>
-          ))}
-        </svg>
-      </section>
-
-      <section className="mt-7 space-y-[14px]">
-        <InsightCard label="Most Active Day" value={stats.mostActiveDay} icon={CalendarDays} />
-        <InsightCard label="Avg Workout" value={`${stats.avgMinutes || 0} minutes`} icon={Clock3} tone="green" />
-        <InsightCard label="Consistency" value={`${stats.consistency}% this month`} icon={TrendingUp} />
-      </section>
-
-      <section className="mt-8">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[22px] font-black tracking-[-0.04em]">Workout History</h2>
-          <ListFilter className="size-5 text-[#b7beca]" />
-        </div>
-
-        <div className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1">
-          {workoutTypes.map((type) => (
+        <div className="flex gap-2">
+          {filters.map((item) => (
             <button
-              key={type.value}
+              key={item.id}
+              className={`rounded-full px-4 py-[9px] text-[13px] font-bold ${
+                filter === item.id ? 'bg-[#ff6b35] text-white' : 'bg-[#1a1a1a] text-[#888888]'
+              }`}
+              onClick={() => setFilter(item.id)}
               type="button"
-              onClick={() => setActiveTab(type.value)}
-              className={cn(
-                'h-10 shrink-0 rounded-full px-4 text-sm font-black',
-                activeTab === type.value ? 'bg-[#ff6333] text-white' : 'bg-[#191919] text-[#b7beca]'
-              )}
             >
-              {type.label}
+              {item.label}
             </button>
           ))}
         </div>
 
-        <div className="space-y-3">
-          {filteredSessions.length === 0 ? (
-            <div className="rounded-[16px] border border-[#2a2a2a] bg-[#191919] p-6 text-center text-[#b7beca]">
-              No workouts found yet.
+        {filtered.length > 0 ? (
+          <div className="space-y-[14px]">
+            {filtered.map((sessionItem) => (
+              <HistoryCard key={sessionItem.id} session={sessionItem} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            description={`Your next best move is ${workoutTypeLabels[nextWorkout]}. Finish it and it lands here.`}
+            onPress={() => router.push('/start')}
+            title="No workouts here yet"
+            ctaLabel="Start Workout"
+          />
+        )}
+      </ScreenContainer>
+    </TabScreen>
+  );
+}
+
+function HistoryCard({ session }: { session: WorkoutSessionWithExercises }) {
+  const router = useRouter();
+
+  return (
+    <button className="w-full text-left active:opacity-80" onClick={() => router.push(`/workout/${session.id}/recap`)} type="button">
+      <div className="space-y-[14px] rounded-xl border border-[#262626] bg-[#141414] p-5">
+        <div className="flex items-start justify-between gap-[14px]">
+          <div className="flex-1">
+            <div className="text-[19px] font-bold text-white">{workoutTypeLabels[session.workoutType]}</div>
+            <div className="mt-1.5 flex items-center gap-[7px] text-[13px] text-[#888888]">
+              <Calendar size={15} />
+              <span>{formatShortDate(session.endedAt ?? session.startedAt)}</span>
             </div>
+          </div>
+          {session.shareCardUrl ? (
+            <Image alt="Share card thumbnail" className="rounded-xl bg-[#1a1a1a] object-cover" height={74} src={session.shareCardUrl} width={46} />
           ) : (
-            filteredSessions.map((session) => (
-              <button
-                key={session.id}
-                type="button"
-                onClick={() => router.push(`/workout/${session.id}/recap`)}
-                className="w-full rounded-[16px] border border-[#2a2a2a] bg-[#191919] p-5 text-left"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h3 className="text-[18px] font-black capitalize tracking-[-0.03em]">
-                      {session.workout_type.replace('_', ' ')}
-                    </h3>
-                    <p className="mt-2 text-[15px] text-[#b7beca]">{formatDate(session.started_at)}</p>
-                  </div>
-                  <span className="rounded-full bg-[#2a140e] px-3 py-1 text-sm font-black text-[#ff6333]">
-                    {session.duration_minutes ? formatDuration(session.duration_minutes) : 'N/A'}
-                  </span>
-                </div>
-                <p className="mt-4 text-[15px] text-[#b7beca]">
-                  {(session.total_volume || 0).toLocaleString()} kg • {session.total_sets || 0} sets
-                </p>
-              </button>
-            ))
+            <div className="flex size-[42px] items-center justify-center rounded-xl bg-[#262626]">
+              <ImageIcon size={20} className="text-[#888888]" />
+            </div>
           )}
         </div>
-      </section>
-    </PhoneShell>
+
+        <div className="grid grid-cols-3 gap-[10px]">
+          <MiniStat icon={<Timer size={16} className="text-[#888888]" />} value={`${session.durationMinutes} min`} />
+          <MiniStat icon={<TrendingUp size={16} className="text-[#10b981]" />} value={`${Math.round(session.totalVolume).toLocaleString()}`} />
+          <MiniStat icon={<Hash size={16} className="text-[#888888]" />} value={`${session.totalSets}`} />
+        </div>
+
+        <div className="flex items-center justify-between border-t border-[#262626] pt-[14px]">
+          <span className="flex-1 text-[13px] text-[#888888]">Top: {session.topLiftExercise ?? 'No lift yet'}</span>
+          <span className="text-[15px] font-bold text-[#ff6b35]">{session.topLiftWeight || 0} kg</span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function MiniStat({ icon, value }: { icon: React.ReactNode; value: string }) {
+  return (
+    <div className="flex flex-col items-center rounded-xl bg-[#0a0a0a] px-2 py-[11px]">
+      {icon}
+      <div className="mt-[5px] text-[12px] font-bold text-white">{value}</div>
+    </div>
   );
 }

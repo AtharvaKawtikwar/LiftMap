@@ -2,9 +2,18 @@ import { Dumbbell } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppCard } from '@/components/common/AppCard';
-import { workoutTypeLabels, workoutTypeSubtitles } from '@/lib/constants';
+import { workoutTypeLabels } from '@/lib/constants';
 import { palette, radius, spacing, typefaces } from '@/src/theme';
 import type { WorkoutType } from '@/types/workout';
+
+const suggestedSubtitles: Record<WorkoutType, string> = {
+  push: 'Chest, Shoulders, Triceps',
+  pull: 'Back, Biceps',
+  legs: 'Quads, Hamstrings, Glutes',
+  full_body: 'Total Body',
+  cardio: 'Endurance',
+  custom: 'Your Choice',
+};
 
 type SuggestedWorkoutCardProps = {
   workoutType: WorkoutType;
@@ -17,7 +26,7 @@ export function SuggestedWorkoutCard({ workoutType, onPress }: SuggestedWorkoutC
       <AppCard style={styles.card}>
         <View>
           <Text style={styles.title}>{workoutTypeLabels[workoutType]}</Text>
-          <Text style={styles.subtitle}>{workoutTypeSubtitles[workoutType]}</Text>
+          <Text style={styles.subtitle}>{suggestedSubtitles[workoutType]}</Text>
         </View>
         <View style={styles.icon}>
           <Dumbbell color={palette.orange} size={20} />

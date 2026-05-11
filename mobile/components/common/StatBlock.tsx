@@ -25,14 +25,14 @@ export function StatBlock({ label, value, subtext, icon }: StatBlockProps) {
 
 const styles = StyleSheet.create({
   stat: {
-    backgroundColor: palette.background,
+    backgroundColor: palette.card,
     borderColor: palette.border,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: 1,
     flex: 1,
-    gap: 6,
+    gap: 8,
     minWidth: '46%',
-    padding: spacing.md,
+    padding: spacing.lg,
   },
   topRow: {
     alignItems: 'center',
@@ -42,15 +42,13 @@ const styles = StyleSheet.create({
   label: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    fontSize: 13,
+    fontWeight: '600',
   },
   value: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '700',
   },
   subtext: {

@@ -5,11 +5,11 @@ import { useEffect, useMemo } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
+import { AppButton } from '@/components/common/AppButton';
 import { AppCard } from '@/components/common/AppCard';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
 import { LastWorkoutCard } from '@/components/dashboard/LastWorkoutCard';
-import { SubscriptionValueCard } from '@/components/dashboard/SubscriptionValueCard';
 import { SuggestedWorkoutCard } from '@/components/dashboard/SuggestedWorkoutCard';
 import { WeeklyProgressCard } from '@/components/dashboard/WeeklyProgressCard';
 import { useAuth } from '@/contexts/AuthContext';
@@ -54,7 +54,14 @@ export default function DashboardScreen() {
         <Text style={styles.streakCopy}>{streak > 0 ? "Keep it going. You're on fire." : 'Finish today to start the streak.'}</Text>
       </LinearGradient>
 
-      <WeeklyProgressCard completed={weeklyCompleted} goal={weeklyGoal} ctaLabel="Start Today's Workout" onStart={() => router.push('/(tabs)/start')} />
+      <WeeklyProgressCard completed={weeklyCompleted} goal={weeklyGoal} />
+
+      <AppButton
+        title="Start Today's Workout"
+        icon={<Dumbbell color={palette.text} size={24} strokeWidth={2.4} />}
+        onPress={() => router.push('/(tabs)/start')}
+        style={styles.primaryCta}
+      />
 
       <View style={styles.statGrid}>
         <DashboardMetric
@@ -64,8 +71,6 @@ export default function DashboardScreen() {
         />
         <DashboardMetric icon={<Calendar color={palette.green} size={24} />} value={`${monthlyVisits}`} label="This month" />
       </View>
-
-      <SubscriptionValueCard monthlyFee={profile?.monthly_fee} visitsThisMonth={monthlyVisits} />
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Suggested Next Workout</Text>
@@ -86,8 +91,6 @@ export default function DashboardScreen() {
           />
         )}
       </View>
-
-      <Text style={styles.footerNote}>Progress becomes addictive once it becomes visible.</Text>
     </ScreenContainer>
   );
 }
@@ -113,9 +116,9 @@ const styles = StyleSheet.create({
   title: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 32,
+    fontSize: 30,
     fontWeight: '700',
-    letterSpacing: -0.8,
+    letterSpacing: -0.6,
   },
   subtitle: {
     color: palette.textSecondary,
@@ -124,7 +127,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   streakCard: {
-    borderRadius: radius.xl,
+    borderRadius: radius.lg,
     padding: 24,
   },
   streakHeader: {
@@ -147,7 +150,7 @@ const styles = StyleSheet.create({
   streakNumber: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 42,
+    fontSize: 38,
     fontWeight: '700',
   },
   streakCopy: {
@@ -158,6 +161,9 @@ const styles = StyleSheet.create({
   statGrid: {
     flexDirection: 'row',
     gap: spacing.md,
+  },
+  primaryCta: {
+    minHeight: 64,
   },
   metric: {
     flex: 1,
@@ -183,11 +189,5 @@ const styles = StyleSheet.create({
     fontFamily: typefaces.display,
     fontSize: 18,
     fontWeight: '700',
-  },
-  footerNote: {
-    color: palette.muted,
-    fontFamily: typefaces.body,
-    fontSize: 12,
-    textAlign: 'center',
   },
 });

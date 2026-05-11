@@ -1,16 +1,15 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AppButton } from '@/components/common/AppButton';
 import { palette, radius, spacing, typefaces } from '@/src/theme';
 
 type WeeklyProgressCardProps = {
   completed: number;
   goal: number;
-  onStart: () => void;
+  onStart?: () => void;
   ctaLabel?: string;
 };
 
-export function WeeklyProgressCard({ completed, goal, onStart, ctaLabel = 'Start Workout' }: WeeklyProgressCardProps) {
+export function WeeklyProgressCard({ completed, goal }: WeeklyProgressCardProps) {
   const safeGoal = Math.max(goal, 1);
   const remaining = Math.max(0, safeGoal - completed);
   const progress = Math.min(completed / safeGoal, 1);
@@ -29,7 +28,6 @@ export function WeeklyProgressCard({ completed, goal, onStart, ctaLabel = 'Start
       <Text style={styles.copy}>
         {remaining > 0 ? `${remaining} more to hit your goal` : 'Goal complete. Every extra session is bonus momentum.'}
       </Text>
-      <AppButton title={ctaLabel} onPress={onStart} style={styles.button} />
     </View>
   );
 }
@@ -71,8 +69,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     marginTop: -4,
-  },
-  button: {
-    minHeight: 64,
   },
 });

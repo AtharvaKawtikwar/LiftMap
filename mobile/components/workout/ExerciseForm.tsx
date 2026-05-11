@@ -85,6 +85,7 @@ export function ExerciseForm({ workoutType, onAdd }: ExerciseFormProps) {
 
   return (
     <View style={styles.form}>
+      <Text style={styles.title}>Add Exercise</Text>
       <SuggestedExerciseChips exercises={quickExercises.length > 0 ? quickExercises : quickExercisePresets.slice(0, 8)} onSelect={handleSuggestedExercise} />
       <TextInput
         onChangeText={setExerciseName}
@@ -135,8 +136,14 @@ const styles = StyleSheet.create({
     borderColor: palette.border,
     borderRadius: radius.lg,
     borderWidth: 1,
-    gap: spacing.md,
+    gap: 16,
     padding: spacing.lg,
+  },
+  title: {
+    color: palette.text,
+    fontFamily: typefaces.display,
+    fontSize: 18,
+    fontWeight: '700',
   },
   input: {
     backgroundColor: palette.surface,
@@ -146,7 +153,7 @@ const styles = StyleSheet.create({
     color: palette.text,
     fontFamily: typefaces.body,
     fontSize: 16,
-    minHeight: 56,
+    minHeight: 52,
     paddingHorizontal: 16,
   },
   chips: {
@@ -170,7 +177,7 @@ const styles = StyleSheet.create({
     color: palette.textSecondary,
     fontFamily: typefaces.body,
     fontSize: 12,
-    fontWeight: '900',
+    fontWeight: '700',
   },
   chipActiveText: {
     color: palette.orange,
@@ -186,10 +193,8 @@ const styles = StyleSheet.create({
   inputLabel: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    fontSize: 12,
+    fontWeight: '700',
   },
   numberInput: {
     backgroundColor: palette.surface,

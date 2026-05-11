@@ -19,11 +19,17 @@ type AddExerciseInput = {
   weight: number;
 };
 
+type ExerciseGroupInput = {
+  exerciseName: string;
+  muscleGroup: MuscleGroup;
+};
+
 type WorkoutContextValue = {
   activeSessions: Record<string, WorkoutSessionWithExercises>;
   completedSessions: WorkoutSessionWithExercises[];
   startWorkout: (workoutType: WorkoutType) => Promise<string>;
   addExercise: (sessionId: string, input: AddExerciseInput) => Promise<void>;
+  deleteExerciseGroup: (sessionId: string, input: ExerciseGroupInput) => Promise<void>;
   finishWorkout: (sessionId: string) => Promise<WorkoutSessionWithExercises>;
   getSession: (sessionId: string) => WorkoutSessionWithExercises | undefined;
   recordShareCard: (sessionId: string, url: string) => Promise<void>;
@@ -167,6 +173,40 @@ export function WorkoutProvider({ children }: PropsWithChildren) {
     }
   }
 
+  async function deleteExerciseGroup(sessionId: string, input: ExerciseGroupInput) {
+    if (supabase && user && !sessionId.startsWith('local-session')) {
+      const { error } = await supabase
+        .from('workout_exercises')
+        .delete()
+        .eq('session_id', sessionId)
+        .eq('user_id', user.id)
+        .eq('exercise_name', input.exerciseName)
+        .eq('muscle_group', input.muscleGroup);
+
+      if (error) {
+        throw error;
+      }
+    }
+
+    setActiveSessions((sessions) => {
+      const session = sessions[sessionId];
+
+      if (!session) {
+        return sessions;
+      }
+
+      return {
+        ...sessions,
+        [sessionId]: {
+          ...session,
+          exercises: session.exercises.filter(
+            (exercise) => exercise.exerciseName !== input.exerciseName || exercise.muscleGroup !== input.muscleGroup,
+          ),
+        },
+      };
+    });
+  }
+
   async function finishWorkout(sessionId: string) {
     let session = activeSessions[sessionId];
 
@@ -299,6 +339,7 @@ export function WorkoutProvider({ children }: PropsWithChildren) {
       completedSessions,
       startWorkout,
       addExercise,
+      deleteExerciseGroup,
       finishWorkout,
       getSession,
       recordShareCard,

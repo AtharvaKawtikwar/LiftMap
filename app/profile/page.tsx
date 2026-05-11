@@ -1,412 +1,192 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import {
-  CircleHelp,
-  LogOut,
-  Settings,
-  Target,
-  Trophy,
-  Flame,
-} from 'lucide-react';
+import { ChevronRight, IndianRupee, MapPin, Target, User } from 'lucide-react';
 
-import {
-  ErrorScreen,
-  gymInputClass,
-  gymSelectClass,
-  LoadingScreen,
-  MenuCard,
-  PhoneShell,
-  PrimaryAction,
-} from '@/components/gymstreak/ui';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
-  calculateCurrentStreak,
-} from '@/lib/streak-calculations';
-import { createClient } from '@/lib/supabase/client';
-import { cn } from '@/lib/utils';
-import { Profile } from '@/types/database';
-import { FitnessGoal, WorkoutSession } from '@/types/workout';
+import { AppButton } from '@/components/liftmap/common/AppButton';
+import { AppCard } from '@/components/liftmap/common/AppCard';
+import { ScreenContainer } from '@/components/liftmap/common/ScreenContainer';
+import { CenteredLoader } from '@/components/liftmap/layout/CenteredLoader';
+import { TabScreen } from '@/components/liftmap/layout/TabScreen';
+import { useAuth } from '@/contexts/AuthContext';
+import { useWorkout } from '@/contexts/WorkoutContext';
+import { calculateCostPerWorkout, countWorkoutsThisMonth } from '@/lib/liftmap/calculations';
+import { fitnessGoalLabels } from '@/lib/liftmap/constants';
+import type { FitnessGoal } from '@/lib/liftmap/types';
 
-const profileSchema = z.object({
-  full_name: z.string().min(1, 'Full name is required'),
-  gym_name: z.string().min(1, 'Gym name is required'),
-  monthly_fee: z.number().min(0, 'Monthly fee cannot be negative'),
-  weekly_goal: z.number().min(1, 'Weekly goal must be at least 1'),
-  fitness_goal: z.enum([
-    'build_muscle',
-    'lose_fat',
-    'stay_consistent',
-    'improve_strength',
-    'general_fitness',
-  ]),
-});
-
-type ProfileForm = z.infer<typeof profileSchema>;
-
-const fitnessGoals: { value: FitnessGoal; label: string }[] = [
-  { value: 'build_muscle', label: 'Gain Muscle' },
-  { value: 'lose_fat', label: 'Lose Weight' },
-  { value: 'stay_consistent', label: 'Stay Consistent' },
-  { value: 'improve_strength', label: 'Build Strength' },
-  { value: 'general_fitness', label: 'Stay Healthy' },
-];
-
-const goalLabels: Record<FitnessGoal, string> = {
-  build_muscle: 'Gain Muscle',
-  lose_fat: 'Lose Weight',
-  stay_consistent: 'Stay Consistent',
-  improve_strength: 'Build Strength',
-  general_fitness: 'Stay Healthy',
-};
-
-function getInitial(name?: string) {
-  return name?.trim()[0]?.toUpperCase() || 'A';
-}
-
-function getHandle(name: string) {
-  return `@${name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 14) || 'liftmap'}`;
-}
-
-function memberSince(dateString: string) {
-  return new Date(dateString).toLocaleDateString('en-US', {
-    month: 'short',
-    year: 'numeric',
-  });
-}
-
-function ProfileStat({
-  icon: Icon,
-  value,
-  label,
-  tone = 'orange',
-}: {
-  icon: typeof Flame;
-  value: string | number;
-  label: string;
-  tone?: 'orange' | 'green';
-}) {
-  return (
-    <div className="rounded-[14px] border border-[#2a2a2a] bg-[#191919] p-5 text-center">
-      <div
-        className={cn(
-          'mx-auto mb-4 flex size-11 items-center justify-center rounded-[13px]',
-          tone === 'green' ? 'bg-[#002a17] text-[#00f080]' : 'bg-[#2a140e] text-[#ff6333]'
-        )}
-      >
-        <Icon className="size-6" strokeWidth={2.4} />
-      </div>
-      <div className="text-[28px] font-black leading-none tracking-[-0.06em]">{value}</div>
-      <p className="mt-3 text-[13px] text-[#b7beca]">{label}</p>
-    </div>
-  );
-}
-
-function ErrorText({ message }: { message?: string }) {
-  if (!message) return null;
-
-  return <p className="mt-2 text-sm font-bold text-[#ff7b65]">{message}</p>;
-}
+const goals = Object.keys(fitnessGoalLabels) as FitnessGoal[];
 
 export default function ProfilePage() {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [sessions, setSessions] = useState<WorkoutSession[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    control,
-    reset,
-    formState: { errors, isDirty },
-  } = useForm<ProfileForm>({
-    resolver: zodResolver(profileSchema),
-    defaultValues: {
-      full_name: '',
-      gym_name: '',
-      monthly_fee: 0,
-      weekly_goal: 3,
-      fitness_goal: 'stay_consistent',
-    },
-  });
-
-  const selectedGoal = useWatch({ control, name: 'fitness_goal' });
+  const { profile, signOut, upsertProfile, user, loading, isDemoMode, session } = useAuth();
+  const { completedSessions, loadCompletedSessions } = useWorkout();
+  const [fullName, setFullName] = useState(profile?.full_name ?? '');
+  const [gymName, setGymName] = useState(profile?.gym_name ?? '');
+  const [monthlyFee, setMonthlyFee] = useState(profile?.monthly_fee ? String(profile.monthly_fee) : '');
+  const [weeklyGoal, setWeeklyGoal] = useState(profile?.weekly_goal ? String(profile.weekly_goal) : '4');
+  const [fitnessGoal, setFitnessGoal] = useState<FitnessGoal>(profile?.fitness_goal ?? 'stay_consistent');
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const supabase = createClient();
-        const {
-          data: { user },
-          error: userError,
-        } = await supabase.auth.getUser();
+    if (!loading && !isDemoMode && !session) {
+      router.replace('/auth/login');
+      return;
+    }
+    if (!loading && !isDemoMode && !profile) {
+      router.replace('/onboarding');
+    }
+  }, [isDemoMode, loading, profile, router, session]);
 
-        if (userError || !user) {
-          router.push('/auth/login');
-          return;
-        }
+  useEffect(() => {
+    loadCompletedSessions().catch(() => null);
+  }, [loadCompletedSessions]);
 
-        const { data: profileData, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('user_id', user.id)
-          .single();
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setFullName(profile?.full_name ?? '');
+    setGymName(profile?.gym_name ?? '');
+    setMonthlyFee(profile?.monthly_fee ? String(profile.monthly_fee) : '');
+    setWeeklyGoal(profile?.weekly_goal ? String(profile.weekly_goal) : '4');
+    setFitnessGoal(profile?.fitness_goal ?? 'stay_consistent');
+  }, [profile]);
 
-        if (profileError) {
-          setError('Failed to load profile');
-          return;
-        }
-
-        const { data: sessionsData, error: sessionsError } = await supabase
-          .from('workout_sessions')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('status', 'completed')
-          .order('started_at', { ascending: false });
-
-        if (sessionsError) {
-          setError('Failed to load workout history');
-          return;
-        }
-
-        setProfile(profileData);
-        setSessions(sessionsData || []);
-        reset({
-          full_name: profileData.full_name,
-          gym_name: profileData.gym_name,
-          monthly_fee: profileData.monthly_fee,
-          weekly_goal: profileData.weekly_goal,
-          fitness_goal: profileData.fitness_goal,
-        });
-      } catch {
-        setError('An unexpected error occurred');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProfile();
-  }, [router, reset]);
-
-  const metrics = useMemo(() => {
-    const currentStreak = calculateCurrentStreak(sessions);
-    return {
-      currentStreak,
-      workouts: sessions.length,
-    };
-  }, [sessions]);
-
-  const onSubmit = async (data: ProfileForm) => {
-    if (!profile) return;
-
+  async function handleSave() {
     setSaving(true);
-    setError(null);
-
     try {
-      const supabase = createClient();
-      const updatedAt = new Date().toISOString();
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          full_name: data.full_name,
-          gym_name: data.gym_name,
-          monthly_fee: data.monthly_fee,
-          weekly_goal: data.weekly_goal,
-          fitness_goal: data.fitness_goal,
-          updated_at: updatedAt,
-        })
-        .eq('id', profile.id)
-        .eq('user_id', profile.user_id);
-
-      if (error) {
-        setError(error.message);
-        return;
-      }
-
-      setProfile((prev) => (prev ? { ...prev, ...data, updated_at: updatedAt } : null));
-      reset(data);
-    } catch {
-      setError('Failed to update profile');
+      await upsertProfile({
+        full_name: fullName.trim() || null,
+        gym_name: gymName.trim() || null,
+        monthly_fee: monthlyFee ? Number(monthlyFee) : null,
+        weekly_goal: weeklyGoal ? Number(weeklyGoal) : 4,
+        fitness_goal: fitnessGoal,
+      });
+      setEditing(false);
+      window.alert('Profile saved. Your LiftMap setup is updated.');
+    } catch (error) {
+      window.alert(`Could not save profile: ${error instanceof Error ? error.message : 'Try again in a moment.'}`);
     } finally {
       setSaving(false);
     }
-  };
+  }
 
-  const handleLogout = async () => {
+  async function handleLogout() {
     try {
-      const supabase = createClient();
-      await supabase.auth.signOut();
-      router.push('/auth/login');
-    } catch (err) {
-      console.error('Logout failed:', err);
+      await signOut();
+      router.replace('/auth/login');
+    } catch (error) {
+      window.alert(`Could not log out: ${error instanceof Error ? error.message : 'Try again in a moment.'}`);
     }
-  };
+  }
 
-  if (loading) return <LoadingScreen label="Loading profile" />;
-  if (error && !profile) return <ErrorScreen message={error} />;
-  if (!profile) return null;
+  const visitsThisMonth = countWorkoutsThisMonth(completedSessions);
+  const costPerWorkout = calculateCostPerWorkout(profile?.monthly_fee, visitsThisMonth);
+  const nextTarget = profile?.monthly_fee && visitsThisMonth > 0 ? Math.ceil(profile.monthly_fee / 250) : 0;
+  const visitsToTarget = Math.max(0, nextTarget - visitsThisMonth);
+  const displayName = profile?.full_name ?? 'Atharva';
+  const displayEmail = user?.email ?? 'atharva@liftmap.app';
+  const displayGym = profile?.gym_name ?? 'No gym set';
+  const displayGoal = profile?.fitness_goal ? fitnessGoalLabels[profile.fitness_goal] : 'Stay consistent';
+  const displayWeeklyGoal = profile?.weekly_goal ?? 4;
+
+  if (loading) {
+    return <CenteredLoader label="Loading profile" />;
+  }
 
   return (
-    <PhoneShell activeTab="profile" className="px-5 pt-10">
-      <header className="mb-9 flex items-start justify-between">
-        <h1 className="text-[31px] font-black leading-none tracking-[-0.06em]">Profile</h1>
-        <button
-          type="button"
-          aria-label="Settings"
-          className="flex size-12 items-center justify-center rounded-full bg-[#2a2a2a] text-white"
-        >
-          <Settings className="size-6" strokeWidth={2.4} />
-        </button>
-      </header>
+    <TabScreen>
+      <ScreenContainer>
+        <h1 className="text-[32px] font-bold tracking-[-0.05em] text-white">Profile</h1>
 
-      <section className="text-center">
-        <div className="mx-auto flex size-[108px] items-center justify-center rounded-full bg-linear-to-br from-[#ff9b3f] via-[#d3ce63] to-[#73ea7d] text-[34px] font-black text-white">
-          {getInitial(profile.full_name)}
-        </div>
-        <h2 className="mt-6 text-[27px] font-black leading-none tracking-[-0.06em]">
-          {profile.full_name}
-        </h2>
-        <p className="mt-3 text-[16px] text-[#b7beca]">
-          {getHandle(profile.full_name)} • Member since {memberSince(profile.created_at)}
-        </p>
-      </section>
-
-      <section className="mt-10 grid grid-cols-2 gap-[14px]">
-        <ProfileStat icon={Flame} value={metrics.currentStreak} label="Day Streak" />
-        <ProfileStat icon={Trophy} value={metrics.workouts} label="Workouts" tone="green" />
-      </section>
-
-      <section className="mt-9 rounded-[16px] border border-[#8a431f] bg-linear-to-br from-[#422013] via-[#353217] to-[#063c22] p-6">
-        <div className="mb-5 flex items-center gap-4">
-          <Target className="size-7 text-[#ff6333]" strokeWidth={2.5} />
-          <h3 className="text-[21px] font-black tracking-[-0.04em]">Current Goals</h3>
-        </div>
-        <div className="space-y-3 text-[16px]">
-          <p className="flex items-center gap-3">
-            <span className="size-2 rounded-full bg-[#ff6333]" />
-            {goalLabels[profile.fitness_goal]}
-          </p>
-          <p className="flex items-center gap-3">
-            <span className="size-2 rounded-full bg-[#00f080]" />
-            {profile.gym_name}
-          </p>
-        </div>
-        <div className="mt-5 border-t border-[#8a6a36] pt-5 text-[16px] text-[#b7beca]">
-          Weekly target: <span className="font-black text-white">{profile.weekly_goal} days/week</span>
-        </div>
-      </section>
-
-      <section className="mt-7 space-y-3">
-        <MenuCard icon={Trophy} title="Achievements" href="/history" />
-        <MenuCard icon={Settings} title="Settings" href="#profile-settings" />
-        <MenuCard icon={CircleHelp} title="Help & Support" href="/" />
-        <MenuCard icon={LogOut} title="Log Out" danger onClick={handleLogout} />
-      </section>
-
-      <form
-        id="profile-settings"
-        onSubmit={handleSubmit(onSubmit)}
-        className="mt-8 rounded-[16px] border border-[#2a2a2a] bg-[#191919] p-5"
-      >
-        <h3 className="mb-5 text-[21px] font-black tracking-[-0.04em]">Edit Profile</h3>
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="full_name" className="mb-2 block text-sm font-black text-[#b7beca]">
-              Full Name
-            </Label>
-            <Input id="full_name" {...register('full_name')} className={gymInputClass} />
-            <ErrorText message={errors.full_name?.message} />
+        <div className="mb-0.5 flex items-center gap-[14px]">
+          <div className="flex size-20 items-center justify-center rounded-[22px] bg-[linear-gradient(135deg,#ff6b35_0%,#ff8c61_100%)]">
+            <User className="text-white" size={34} />
           </div>
-
-          <div>
-            <Label htmlFor="gym_name" className="mb-2 block text-sm font-black text-[#b7beca]">
-              Gym Name
-            </Label>
-            <Input id="gym_name" {...register('gym_name')} className={gymInputClass} />
-            <ErrorText message={errors.gym_name?.message} />
+          <div className="flex-1">
+            <div className="text-[25px] font-bold text-white">{displayName}</div>
+            <div className="mt-1 text-[14px] text-[#888888]">{displayEmail}</div>
           </div>
+        </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="monthly_fee" className="mb-2 block text-sm font-black text-[#b7beca]">
-                Fee
-              </Label>
-              <Input
-                id="monthly_fee"
-                type="number"
-                {...register('monthly_fee', { valueAsNumber: true })}
-                className={gymInputClass}
-              />
-              <ErrorText message={errors.monthly_fee?.message} />
+        <div className="space-y-[10px]">
+          <h2 className="text-[18px] font-bold text-white">Gym Details</h2>
+          <InfoRow icon={<MapPin className="text-[#888888]" size={20} />} label="Gym" value={displayGym} />
+          <InfoRow icon={<IndianRupee className="text-[#10b981]" size={20} />} label="Monthly Fee" value={profile?.monthly_fee ? `₹${Math.round(profile.monthly_fee)}/month` : 'Not set'} />
+          <InfoRow icon={<Target className="text-[#ff6b35]" size={20} />} label="Weekly Goal" value={`${displayWeeklyGoal}x per week`} />
+          <InfoRow icon={<User className="text-[#888888]" size={20} />} label="Fitness Goal" value={displayGoal} />
+        </div>
+
+        <div className="space-y-[10px]">
+          <h2 className="text-[18px] font-bold text-white">This Month</h2>
+          <div className="grid grid-cols-2 gap-[14px]">
+            <AppCard className="items-center text-center">
+              <div className="text-[31px] font-bold text-white">{visitsThisMonth}</div>
+              <div className="mt-1 text-[13px] text-[#888888]">Workouts</div>
+            </AppCard>
+            <AppCard className="items-center text-center">
+              <div className="text-[31px] font-bold text-[#10b981]">₹{costPerWorkout > 0 ? Math.round(costPerWorkout) : 0}</div>
+              <div className="mt-1 text-[13px] text-[#888888]">Per Workout</div>
+            </AppCard>
+          </div>
+          <AppCard className="border-[rgba(16,185,129,0.24)] bg-[rgba(16,185,129,0.12)]">
+            <div className="text-[15px] font-bold text-white">
+              {visitsThisMonth > 0 ? "You've made your membership worth it." : 'Log your first monthly visit to calculate gym value.'}
             </div>
-            <div>
-              <Label htmlFor="weekly_goal" className="mb-2 block text-sm font-black text-[#b7beca]">
-                Weekly
-              </Label>
-              <Input
-                id="weekly_goal"
-                type="number"
-                {...register('weekly_goal', { valueAsNumber: true })}
-                className={gymInputClass}
-              />
-              <ErrorText message={errors.weekly_goal?.message} />
+            <div className="mt-2 text-[13px] leading-[19px] text-[#888888]">
+              {visitsThisMonth > 0 && visitsToTarget > 0
+                ? `${visitsToTarget} more visits can bring it below ₹250.`
+                : visitsThisMonth > 0
+                  ? 'You are already under ₹250 per workout.'
+                  : `${displayGoal} starts with one workout.`}
             </div>
-          </div>
-
-          <div>
-            <Label htmlFor="fitness_goal" className="mb-2 block text-sm font-black text-[#b7beca]">
-              Fitness Goal
-            </Label>
-            <Select
-              value={selectedGoal}
-              onValueChange={(value) =>
-                setValue('fitness_goal', value as FitnessGoal, {
-                  shouldDirty: true,
-                  shouldValidate: true,
-                })
-              }
-            >
-              <SelectTrigger id="fitness_goal" className={gymSelectClass}>
-                <SelectValue placeholder="Select your fitness goal" />
-              </SelectTrigger>
-              <SelectContent className="border border-[#2d2d2d] bg-[#191919] text-white">
-                {fitnessGoals.map((goal) => (
-                  <SelectItem key={goal.value} value={goal.value}>
-                    {goal.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <ErrorText message={errors.fitness_goal?.message} />
-          </div>
+          </AppCard>
         </div>
 
-        {error ? (
-          <p className="mt-4 rounded-[14px] border border-[#7a2424] bg-[#240c0d] p-3 text-center text-sm font-bold text-[#ff8a84]">
-            {error}
-          </p>
+        <AppButton onClick={() => setEditing((value) => !value)} title={editing ? 'Cancel Edit' : 'Edit Profile'} variant="secondary" />
+
+        {editing ? (
+          <AppCard className="space-y-[14px]">
+            <h2 className="text-[18px] font-bold text-white">Edit Profile</h2>
+            <input className="min-h-[54px] rounded-xl border border-[#262626] bg-[#1a1a1a] px-[14px] text-[15px] text-white outline-none" onChange={(event) => setFullName(event.target.value)} placeholder="Full name" value={fullName} />
+            <input className="min-h-[54px] rounded-xl border border-[#262626] bg-[#1a1a1a] px-[14px] text-[15px] text-white outline-none" onChange={(event) => setGymName(event.target.value)} placeholder="Gym name" value={gymName} />
+            <div className="grid grid-cols-2 gap-[10px]">
+              <input className="min-h-[54px] rounded-xl border border-[#262626] bg-[#1a1a1a] px-[14px] text-[15px] text-white outline-none" inputMode="numeric" onChange={(event) => setMonthlyFee(event.target.value)} placeholder="Monthly fee" value={monthlyFee} />
+              <input className="min-h-[54px] rounded-xl border border-[#262626] bg-[#1a1a1a] px-[14px] text-[15px] text-white outline-none" inputMode="numeric" onChange={(event) => setWeeklyGoal(event.target.value)} placeholder="Weekly goal" value={weeklyGoal} />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {goals.map((goal) => (
+                <button
+                  key={goal}
+                  className={`rounded-full px-3 py-2 text-[12px] font-bold ${
+                    fitnessGoal === goal ? 'bg-[#ff6b35] text-white' : 'bg-[#1a1a1a] text-[#888888]'
+                  }`}
+                  onClick={() => setFitnessGoal(goal)}
+                  type="button"
+                >
+                  {fitnessGoalLabels[goal]}
+                </button>
+              ))}
+            </div>
+            <AppButton loading={saving} onClick={handleSave} title="Save Profile" />
+          </AppCard>
         ) : null}
 
-        <PrimaryAction type="submit" disabled={saving || !isDirty} className="mt-5">
-          {saving ? 'Saving...' : 'Save Changes'}
-        </PrimaryAction>
-      </form>
-    </PhoneShell>
+        <AppButton className="border-[#5c1f1f]" onClick={handleLogout} title="Sign Out" variant="secondary" />
+      </ScreenContainer>
+    </TabScreen>
+  );
+}
+
+function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <AppCard className="flex flex-row items-center gap-[14px] p-[18px]">
+      <div className="flex size-[42px] items-center justify-center rounded-xl bg-[#262626]">{icon}</div>
+      <div className="flex-1">
+        <div className="text-[13px] text-[#888888]">{label}</div>
+        <div className="mt-1 text-[15px] font-bold text-white">{value}</div>
+      </div>
+      <ChevronRight className="text-[#888888]" size={20} />
+    </AppCard>
   );
 }

@@ -1,17 +1,15 @@
-import { Check, Dumbbell, Flame, HeartPulse, Sparkles, Target, Zap } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { workoutTypeLabels, workoutTypeSubtitles } from '@/lib/constants';
-import { palette, radius, shadows, spacing, typefaces } from '@/src/theme';
+import { palette, radius, typefaces } from '@/src/theme';
 import type { WorkoutType } from '@/types/workout';
 
-const workoutTypes: { id: WorkoutType; Icon: typeof Dumbbell }[] = [
-  { id: 'push', Icon: Dumbbell },
-  { id: 'pull', Icon: Flame },
-  { id: 'legs', Icon: Zap },
-  { id: 'full_body', Icon: Sparkles },
-  { id: 'cardio', Icon: HeartPulse },
-  { id: 'custom', Icon: Target },
+const workoutTypes: { id: WorkoutType; name: string; muscles: string; emoji: string }[] = [
+  { id: 'push', name: 'Push', muscles: 'Chest, Shoulders, Triceps', emoji: '💪' },
+  { id: 'pull', name: 'Pull', muscles: 'Back, Biceps', emoji: '🔥' },
+  { id: 'legs', name: 'Legs', muscles: 'Quads, Hamstrings, Glutes', emoji: '⚡' },
+  { id: 'full_body', name: 'Full Body', muscles: 'Total Body', emoji: '✨' },
+  { id: 'cardio', name: 'Cardio', muscles: 'Endurance', emoji: '🏃' },
+  { id: 'custom', name: 'Custom', muscles: 'Your Choice', emoji: '🎯' },
 ];
 
 type WorkoutTypeSelectorProps = {
@@ -22,21 +20,21 @@ type WorkoutTypeSelectorProps = {
 export function WorkoutTypeSelector({ selected, onSelect }: WorkoutTypeSelectorProps) {
   return (
     <View style={styles.grid}>
-      {workoutTypes.map(({ id, Icon }) => {
+      {workoutTypes.map(({ id, name, muscles, emoji }) => {
         const active = selected === id;
 
         return (
           <Pressable key={id} onPress={() => onSelect(id)} style={({ pressed }) => [styles.card, active && styles.cardActive, pressed && styles.pressed]}>
             <View style={styles.iconBox}>
-              <Icon color={active ? palette.orange : palette.textSecondary} size={24} strokeWidth={2.4} />
+              <Text style={styles.emoji}>{emoji}</Text>
             </View>
             <View style={styles.copy}>
-              <Text style={styles.title}>{workoutTypeLabels[id]}</Text>
-              <Text style={styles.subtitle}>{workoutTypeSubtitles[id]}</Text>
+              <Text style={styles.title}>{name}</Text>
+              <Text style={styles.subtitle}>{muscles}</Text>
             </View>
             {active ? (
               <View style={styles.selectedDot}>
-                <Check color={palette.text} size={14} strokeWidth={3} />
+                <View style={styles.selectedDotInner} />
               </View>
             ) : null}
           </Pressable>
@@ -48,7 +46,7 @@ export function WorkoutTypeSelector({ selected, onSelect }: WorkoutTypeSelectorP
 
 const styles = StyleSheet.create({
   grid: {
-    gap: spacing.sm,
+    gap: 12,
   },
   card: {
     alignItems: 'center',
@@ -57,13 +55,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: spacing.md,
+    gap: 16,
     padding: 20,
   },
   cardActive: {
-    backgroundColor: 'rgba(255,107,53,0.06)',
+    backgroundColor: palette.orangeTranslucent,
     borderColor: palette.orange,
-    ...shadows.orange,
   },
   pressed: {
     opacity: 0.85,
@@ -76,13 +73,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 48,
   },
+  emoji: {
+    fontSize: 24,
+    lineHeight: 30,
+  },
   copy: {
     flex: 1,
   },
   title: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: '700',
   },
   subtitle: {
@@ -96,8 +97,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: palette.orange,
     borderRadius: radius.pill,
-    height: 26,
+    height: 24,
     justifyContent: 'center',
-    width: 26,
+    width: 24,
+  },
+  selectedDotInner: {
+    backgroundColor: palette.text,
+    borderRadius: radius.pill,
+    height: 8,
+    width: 8,
   },
 });

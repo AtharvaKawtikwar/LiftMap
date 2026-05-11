@@ -1,147 +1,98 @@
 'use client';
 
 import Link from 'next/link';
-import { Lock, Mail } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { Dumbbell } from 'lucide-react';
 
-import { BrandMark, PhoneShell, PrimaryAction } from '@/components/gymstreak/ui';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { createClient } from '@/lib/supabase/client';
-
-const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(1, 'Password is required'),
-});
-
-type LoginForm = z.infer<typeof loginSchema>;
+import { AppButton } from '@/components/liftmap/common/AppButton';
+import { ScreenContainer } from '@/components/liftmap/common/ScreenContainer';
+import { CenteredLoader } from '@/components/liftmap/layout/CenteredLoader';
+import { PhoneShell } from '@/components/liftmap/layout/PhoneShell';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabaseEnvError } from '@/lib/supabase/client';
 
 export default function LoginPage() {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const { signIn, isDemoMode, loading, session, profile } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginForm>({
-    resolver: zodResolver(loginSchema),
-  });
+  useEffect(() => {
+    if (loading) return;
+    if (isDemoMode || session) {
+      router.replace(profile || isDemoMode ? '/dashboard' : '/onboarding');
+    }
+  }, [isDemoMode, loading, profile, router, session]);
 
-  const onSubmit = async (data: LoginForm) => {
-    setLoading(true);
-    setError(null);
+  async function handleLogin() {
+    setBusy(true);
+    setErrorMessage(null);
 
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email: data.email,
-        password: data.password,
-      });
-
-      if (error) {
-        setError(error.message);
-      } else {
-        router.push('/dashboard');
-      }
-    } catch {
-      setError('An unexpected error occurred');
+      const nextProfile = await signIn(email.trim(), password);
+      router.replace(nextProfile || isDemoMode ? '/dashboard' : '/onboarding');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Please check your email and password.';
+      setErrorMessage(message);
+      window.alert(`Sign in failed: ${message}`);
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
-  };
+  }
+
+  if (loading) {
+    return <CenteredLoader label="Loading sign in" />;
+  }
 
   return (
-    <PhoneShell showNav={false} className="px-[14px] pt-[102px]">
-      <BrandMark size="md" />
-
-      <section className="mt-7 text-center">
-        <h1 className="text-[34px] font-black leading-none tracking-[-0.06em]">Welcome Back</h1>
-        <p className="mt-4 text-[17px] text-[#b7beca]">Let&apos;s keep that streak alive</p>
-      </section>
-
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-11 space-y-5">
-        <div>
-          <Label htmlFor="email" className="mb-3 block text-[14px] font-black text-[#b7beca]">
-            Email
-          </Label>
-          <div className="relative">
-            <Mail className="absolute left-5 top-1/2 size-5 -translate-y-1/2 text-[#a6a6a6]" />
-            <Input
-              id="email"
-              type="email"
-              {...register('email')}
-              placeholder="you@example.com"
-              className="h-14 rounded-[16px] border-[#2d2d2d] bg-[#1c1c1c] pl-[54px] text-[16px] font-medium text-white placeholder:text-[#9ca3af] focus-visible:border-[#ff6333] focus-visible:ring-[#ff6333]/20"
-            />
+    <PhoneShell>
+      <ScreenContainer className="justify-center pb-10">
+        <div className="flex items-center gap-[10px] text-center">
+          <div className="mb-[14px] flex size-20 items-center justify-center self-center rounded-[28px] bg-[#ff6b35] shadow-[0_18px_36px_rgba(255,107,53,0.22)]">
+            <Dumbbell className="text-white" size={40} strokeWidth={2.6} />
           </div>
-          {errors.email ? (
-            <p className="mt-2 text-sm font-bold text-[#ff7b65]">{errors.email.message}</p>
-          ) : null}
+          <h1 className="text-[42px] font-bold tracking-[-0.06em] text-white">LiftMap</h1>
+          <p className="text-[15px] text-[#888888]">Track workouts. Build streaks. Share proof.</p>
         </div>
 
-        <div>
-          <Label htmlFor="password" className="mb-3 block text-[14px] font-black text-[#b7beca]">
-            Password
-          </Label>
-          <div className="relative">
-            <Lock className="absolute left-5 top-1/2 size-5 -translate-y-1/2 text-[#a6a6a6]" />
-            <Input
-              id="password"
-              type="password"
-              {...register('password')}
-              placeholder="••••••••"
-              className="h-14 rounded-[16px] border-[#2d2d2d] bg-[#1c1c1c] pl-[54px] text-[16px] font-medium text-white placeholder:text-[#9ca3af] focus-visible:border-[#ff6333] focus-visible:ring-[#ff6333]/20"
-            />
+        <div className="mt-7 space-y-[9px]">
+          {isDemoMode ? <p className="text-[12px] leading-[18px] text-[#888888]">{supabaseEnvError} Demo mode still lets you explore the full flow.</p> : null}
+          {errorMessage ? <p className="text-[13px] font-bold text-[#ef4444]">{errorMessage}</p> : null}
+          <FieldLabel label="Email" />
+          <input
+            className="min-h-[52px] rounded-xl border border-[#262626] bg-[#1a1a1a] px-[14px] text-[16px] text-white outline-none"
+            inputMode="email"
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="you@example.com"
+            value={email}
+          />
+          <FieldLabel label="Password" />
+          <input
+            className="min-h-[52px] rounded-xl border border-[#262626] bg-[#1a1a1a] px-[14px] text-[16px] text-white outline-none"
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="Password"
+            type="password"
+            value={password}
+          />
+        </div>
+
+        <div className="space-y-[10px]">
+          <AppButton loading={busy} onClick={handleLogin} title={isDemoMode ? 'Continue in Demo Mode' : 'Sign In'} />
+          <div className="py-2 text-center text-[14px] text-[#888888]">
+            New here?{' '}
+            <Link className="font-bold text-white" href="/auth/signup">
+              Create account
+            </Link>
           </div>
-          {errors.password ? (
-            <p className="mt-2 text-sm font-bold text-[#ff7b65]">{errors.password.message}</p>
-          ) : null}
         </div>
-
-        <div className="text-right">
-          <Link href="/auth/signup" className="text-[15px] font-black text-[#ff6333]">
-            Forgot password?
-          </Link>
-        </div>
-
-        {error ? (
-          <p className="rounded-[14px] border border-[#7a2424] bg-[#240c0d] p-3 text-center text-sm font-bold text-[#ff8a84]">
-            {error}
-          </p>
-        ) : null}
-
-        <PrimaryAction type="submit" disabled={loading}>
-          {loading ? 'Signing In...' : 'Sign In'}
-        </PrimaryAction>
-      </form>
-
-      <div className="mt-14 flex items-center gap-4">
-        <div className="h-px flex-1 bg-[#2d2d2d]" />
-        <p className="text-[16px] text-[#b7beca]">Or continue with</p>
-        <div className="h-px flex-1 bg-[#2d2d2d]" />
-      </div>
-
-      <div className="mt-7 grid grid-cols-2 gap-3">
-        <button className="h-14 rounded-[16px] border border-[#2d2d2d] bg-transparent text-[17px] font-black text-white">
-          Google
-        </button>
-        <button className="h-14 rounded-[16px] border border-[#2d2d2d] bg-transparent text-[17px] font-black text-white">
-          Apple
-        </button>
-      </div>
-
-      <p className="mt-11 text-center text-[15px] font-bold text-[#b7beca]">
-        Don&apos;t have an account?{' '}
-        <Link href="/auth/signup" className="text-[#ff6333]">
-          Sign up
-        </Link>
-      </p>
+      </ScreenContainer>
     </PhoneShell>
   );
+}
+
+function FieldLabel({ label }: { label: string }) {
+  return <label className="px-1 text-[15px] font-bold text-white">{label}</label>;
 }

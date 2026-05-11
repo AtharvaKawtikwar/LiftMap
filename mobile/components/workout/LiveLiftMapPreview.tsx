@@ -19,13 +19,13 @@ export function LiveLiftMapPreview({ exercises, totalVolume, totalSets }: LiveLi
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3)
       .map(([muscle]) => muscleLabels[muscle as keyof typeof muscleLabels])
-      .join(' / ') || 'Add exercises to build focus';
+      .join(', ') || 'Add exercises to build focus';
 
   return (
     <LinearGradient colors={['rgba(255,107,53,0.12)', 'rgba(255,107,53,0.04)']} style={styles.card}>
       <Text style={styles.kicker}>Your LiftMap is building...</Text>
       <View style={styles.rows}>
-        <PreviewRow label="Top Lift" value={topLift.exerciseName ? `${topLift.exerciseName} | ${topLift.weight} kg` : 'No top lift yet'} />
+        <PreviewRow label="Top Lift" value={topLift.exerciseName ? `${topLift.exerciseName} • ${topLift.weight} kg` : 'No top lift yet'} />
         <PreviewRow label="Volume" value={`${Math.round(totalVolume).toLocaleString()} kg`} />
         <PreviewRow label="Sets" value={`${totalSets}`} />
         <PreviewRow label="Focus" value={focus} />
@@ -48,13 +48,14 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,107,53,0.22)',
     borderRadius: radius.lg,
     borderWidth: 1,
-    gap: spacing.sm,
-    padding: spacing.lg,
+    gap: 10,
+    padding: 16,
   },
   kicker: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
     fontSize: 14,
+    marginBottom: 2,
   },
   rows: {
     gap: 7,

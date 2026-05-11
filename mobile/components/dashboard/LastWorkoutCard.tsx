@@ -11,13 +11,15 @@ type LastWorkoutCardProps = {
 };
 
 export function LastWorkoutCard({ session }: LastWorkoutCardProps) {
+  const dateLabel = getRelativeWorkoutDate(session.endedAt ?? session.startedAt);
+
   return (
     <Pressable onPress={() => router.push(`/workout/${session.id}/recap`)}>
       <AppCard style={styles.card}>
         <View style={styles.header}>
           <View>
             <Text style={styles.title}>{workoutTypeLabels[session.workoutType]}</Text>
-            <Text style={styles.meta}>{session.topLiftExercise ? `Top: ${session.topLiftExercise}` : 'Last finished session'}</Text>
+            <Text style={styles.meta}>{dateLabel}</Text>
           </View>
           <View style={styles.right}>
             <Text style={styles.duration}>{session.durationMinutes} min</Text>
@@ -33,6 +35,18 @@ export function LastWorkoutCard({ session }: LastWorkoutCardProps) {
       </AppCard>
     </Pressable>
   );
+}
+
+function getRelativeWorkoutDate(value: string) {
+  const workoutDate = new Date(value);
+  const now = new Date();
+  const diffDays = Math.floor((now.setHours(0, 0, 0, 0) - workoutDate.setHours(0, 0, 0, 0)) / (24 * 60 * 60 * 1000));
+
+  if (diffDays <= 0) return 'Today';
+  if (diffDays === 1) return 'Yesterday';
+  if (diffDays < 7) return `${diffDays} days ago`;
+
+  return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(value));
 }
 
 const styles = StyleSheet.create({

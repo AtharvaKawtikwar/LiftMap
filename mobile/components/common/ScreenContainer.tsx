@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
   content: {
     alignSelf: 'center',
     flexGrow: 1,
-    gap: spacing.lg,
+    gap: 24,
     maxWidth: 448,
     paddingHorizontal: 24,
     paddingTop: spacing.lg,

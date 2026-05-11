@@ -1,17 +1,20 @@
 import { Href, router } from 'expo-router';
-import { ActivityIndicator, Pressable, PressableProps, StyleSheet, Text, ViewStyle } from 'react-native';
+import type { ReactNode } from 'react';
+import { ActivityIndicator, Pressable, PressableProps, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
 import { palette, radius, shadows, typefaces } from '@/src/theme';
 
 type AppButtonProps = PressableProps & {
   title: string;
   href?: Href;
+  icon?: ReactNode;
+  iconPosition?: 'left' | 'right';
   loading?: boolean;
   variant?: 'primary' | 'secondary' | 'ghost';
   style?: ViewStyle;
 };
 
-export function AppButton({ title, href, loading, variant = 'primary', disabled, onPress, style, ...props }: AppButtonProps) {
+export function AppButton({ title, href, icon, iconPosition = 'left', loading, variant = 'primary', disabled, onPress, style, ...props }: AppButtonProps) {
   const isDisabled = disabled || loading;
 
   return (
@@ -34,7 +37,15 @@ export function AppButton({ title, href, loading, variant = 'primary', disabled,
         style,
       ]}
       {...props}>
-      {loading ? <ActivityIndicator color={variant === 'primary' ? palette.text : palette.orange} /> : <Text style={[styles.label, styles[`${variant}Label`]]}>{title}</Text>}
+      {loading ? (
+        <ActivityIndicator color={variant === 'primary' ? palette.text : palette.orange} />
+      ) : (
+        <View style={styles.content}>
+          {iconPosition === 'left' ? icon : null}
+          <Text style={[styles.label, styles[`${variant}Label`]]}>{title}</Text>
+          {iconPosition === 'right' ? icon : null}
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -46,6 +57,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 56,
     paddingHorizontal: 18,
+  },
+  content: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 10,
+    justifyContent: 'center',
   },
   primary: {
     backgroundColor: palette.orange,

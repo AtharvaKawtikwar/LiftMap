@@ -6,16 +6,15 @@ import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 import { AppButton } from '@/components/common/AppButton';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
 import { useAuth } from '@/contexts/AuthContext';
-import { fitnessGoalLabels } from '@/lib/constants';
 import { palette, radius, spacing, typefaces } from '@/src/theme';
 import type { FitnessGoal } from '@/types/workout';
 
 const totalSteps = 4;
-const goals: { id: FitnessGoal; label: string }[] = [
-  { id: 'improve_strength', label: 'Build Strength' },
-  { id: 'build_muscle', label: 'Gain Muscle' },
-  { id: 'lose_fat', label: 'Lose Weight' },
-  { id: 'stay_consistent', label: 'Stay Active' },
+const goals: { id: FitnessGoal; label: string; emoji: string }[] = [
+  { id: 'improve_strength', label: 'Build Strength', emoji: '💪' },
+  { id: 'build_muscle', label: 'Gain Muscle', emoji: '🔥' },
+  { id: 'lose_fat', label: 'Lose Weight', emoji: '⚡' },
+  { id: 'stay_consistent', label: 'Stay Active', emoji: '✨' },
 ];
 
 export default function OnboardingScreen() {
@@ -104,8 +103,8 @@ export default function OnboardingScreen() {
           <View style={styles.goalList}>
             {goals.map((goal) => (
               <Pressable key={goal.id} onPress={() => setFitnessGoal(goal.id)} style={[styles.goalCard, fitnessGoal === goal.id && styles.activeCard]}>
+                <Text style={styles.goalEmoji}>{goal.emoji}</Text>
                 <Text style={[styles.goalText, fitnessGoal === goal.id && styles.activeText]}>{goal.label}</Text>
-                <Text style={styles.goalSub}>{fitnessGoalLabels[goal.id]}</Text>
               </Pressable>
             ))}
           </View>
@@ -247,15 +246,22 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   goalCard: {
+    alignItems: 'center',
     backgroundColor: palette.card,
     borderColor: palette.border,
     borderRadius: radius.lg,
     borderWidth: 1,
+    flexDirection: 'row',
+    gap: spacing.md,
     padding: spacing.lg,
   },
   activeCard: {
     backgroundColor: palette.surfaceWarm,
     borderColor: palette.orange,
+  },
+  goalEmoji: {
+    fontSize: 28,
+    lineHeight: 34,
   },
   goalText: {
     color: palette.text,
@@ -265,11 +271,5 @@ const styles = StyleSheet.create({
   },
   activeText: {
     color: palette.orange,
-  },
-  goalSub: {
-    color: palette.textSecondary,
-    fontFamily: typefaces.body,
-    fontSize: 12,
-    marginTop: 4,
   },
 });

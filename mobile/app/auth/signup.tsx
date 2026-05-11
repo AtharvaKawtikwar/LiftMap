@@ -49,7 +49,7 @@ export default function SignupScreen() {
           <Dumbbell color={palette.text} size={40} strokeWidth={2.6} />
         </View>
         <Text style={styles.appName}>LiftMap</Text>
-        <Text style={styles.tagline}>Create your account and make consistency visible.</Text>
+        <Text style={styles.tagline}>Track workouts. Build streaks. Share proof.</Text>
       </View>
 
       <View style={styles.form}>

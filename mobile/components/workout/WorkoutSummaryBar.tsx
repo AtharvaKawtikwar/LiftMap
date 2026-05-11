@@ -1,7 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppButton } from '@/components/common/AppButton';
-import { palette, radius, shadows, spacing, typefaces } from '@/src/theme';
+import { palette } from '@/src/theme';
 
 type WorkoutSummaryBarProps = {
   totalVolume: number;
@@ -10,19 +10,9 @@ type WorkoutSummaryBarProps = {
   loading?: boolean;
 };
 
-export function WorkoutSummaryBar({ totalVolume, totalSets, onFinish, loading }: WorkoutSummaryBarProps) {
+export function WorkoutSummaryBar({ onFinish, loading }: WorkoutSummaryBarProps) {
   return (
     <View style={styles.bar}>
-      <View style={styles.stats}>
-        <View>
-          <Text style={styles.label}>Volume</Text>
-          <Text style={styles.value}>{Math.round(totalVolume).toLocaleString()} kg</Text>
-        </View>
-        <View>
-          <Text style={styles.label}>Sets</Text>
-          <Text style={styles.value}>{totalSets}</Text>
-        </View>
-      </View>
       <AppButton title="Finish Workout" loading={loading} onPress={onFinish} style={styles.button} />
     </View>
   );
@@ -30,31 +20,19 @@ export function WorkoutSummaryBar({ totalVolume, totalSets, onFinish, loading }:
 
 const styles = StyleSheet.create({
   bar: {
-    backgroundColor: palette.card,
+    alignSelf: 'center',
+    backgroundColor: palette.background,
     borderColor: palette.border,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    gap: spacing.md,
-    padding: spacing.md,
-    ...shadows.card,
-  },
-  stats: {
-    flexDirection: 'row',
-    gap: spacing.xl,
-  },
-  label: {
-    color: palette.textSecondary,
-    fontFamily: typefaces.body,
-    fontSize: 12,
-  },
-  value: {
-    color: palette.text,
-    fontFamily: typefaces.display,
-    fontSize: 20,
-    fontWeight: '700',
-    marginTop: 3,
+    borderTopWidth: 2,
+    gap: 12,
+    maxWidth: 448,
+    paddingBottom: 16,
+    paddingHorizontal: 24,
+    paddingTop: 14,
+    width: '100%',
   },
   button: {
+    minHeight: 56,
     width: '100%',
   },
 });

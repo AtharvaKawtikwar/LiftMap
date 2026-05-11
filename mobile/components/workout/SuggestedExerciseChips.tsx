@@ -1,6 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { muscleLabels } from '@/lib/constants';
 import { palette, radius, spacing, typefaces } from '@/src/theme';
 import type { MuscleGroup, WorkoutType } from '@/types/workout';
 
@@ -30,7 +29,6 @@ export function SuggestedExerciseChips({ exercises, onSelect }: SuggestedExercis
         {exercises.map((exercise) => (
           <Pressable key={exercise.id} onPress={() => onSelect(exercise)} style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}>
             <Text style={styles.name}>{exercise.name}</Text>
-            <Text style={styles.meta}>{muscleLabels[exercise.muscleGroup]}</Text>
           </Pressable>
         ))}
       </View>
@@ -43,12 +41,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   label: {
-    color: palette.orange,
+    color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    fontSize: 14,
+    fontWeight: '700',
+    textAlign: 'center',
   },
   chips: {
     flexDirection: 'row',
@@ -60,7 +57,7 @@ const styles = StyleSheet.create({
     borderColor: palette.border,
     borderRadius: radius.pill,
     borderWidth: 1,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 9,
   },
   chipPressed: {
@@ -71,13 +68,6 @@ const styles = StyleSheet.create({
     color: palette.text,
     fontFamily: typefaces.body,
     fontSize: 12,
-    fontWeight: '900',
-  },
-  meta: {
-    color: palette.orange,
-    fontFamily: typefaces.body,
-    fontSize: 10,
-    fontWeight: '800',
-    marginTop: 2,
+    fontWeight: '700',
   },
 });

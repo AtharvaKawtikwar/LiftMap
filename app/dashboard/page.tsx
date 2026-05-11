@@ -1,188 +1,126 @@
 'use client';
 
-import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  CalendarDays,
-  ChevronRight,
-  Flame,
-  UserRound,
-} from 'lucide-react';
+import { Calendar, Dumbbell, Flame, TrendingUp } from 'lucide-react';
 
-import {
-  ErrorScreen,
-  LoadingScreen,
-  PhoneShell,
-} from '@/components/gymstreak/ui';
-import {
-  calculateCurrentStreak,
-  countWorkoutsThisWeek,
-} from '@/lib/streak-calculations';
-import { createClient } from '@/lib/supabase/client';
-import { Profile } from '@/types/database';
-import { WorkoutSession } from '@/types/workout';
+import { AppButton } from '@/components/liftmap/common/AppButton';
+import { EmptyState } from '@/components/liftmap/common/EmptyState';
+import { ScreenContainer } from '@/components/liftmap/common/ScreenContainer';
+import { LastWorkoutCard } from '@/components/liftmap/dashboard/LastWorkoutCard';
+import { SuggestedWorkoutCard } from '@/components/liftmap/dashboard/SuggestedWorkoutCard';
+import { WeeklyProgressCard } from '@/components/liftmap/dashboard/WeeklyProgressCard';
+import { CenteredLoader } from '@/components/liftmap/layout/CenteredLoader';
+import { TabScreen } from '@/components/liftmap/layout/TabScreen';
+import { useAuth } from '@/contexts/AuthContext';
+import { useWorkout } from '@/contexts/WorkoutContext';
+import { countWorkoutsThisMonth, countWorkoutsThisWeek, getSuggestedNextWorkout } from '@/lib/liftmap/calculations';
+import { calculateCurrentStreak } from '@/lib/liftmap/date';
 
-function firstName(name: string) {
-  return name.trim().split(' ')[0] || 'there';
-}
-
-function MiniStat({
-  icon: Icon,
-  value,
-  label,
-  tone = 'orange',
-}: {
-  icon: typeof CalendarDays;
-  value: string;
-  label: string;
-  tone?: 'orange' | 'green';
-}) {
-  return (
-    <div className="rounded-[14px] border border-[#2a2a2a] bg-[#191919] p-5">
-      <div
-        className={`mb-5 flex size-10 items-center justify-center rounded-[12px] ${
-          tone === 'green' ? 'bg-[#002a17] text-[#00f080]' : 'bg-[#2a140e] text-[#ff6333]'
-        }`}
-      >
-        <Icon className="size-6" strokeWidth={2.4} />
-      </div>
-      <div className="text-[30px] font-black leading-none tracking-[-0.06em]">{value}</div>
-      <p className="mt-3 text-[15px] font-medium text-[#b7beca]">{label}</p>
-    </div>
-  );
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
 }
 
 export default function DashboardPage() {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [sessions, setSessions] = useState<WorkoutSession[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const { profile, isDemoMode, loading, session } = useAuth();
+  const { completedSessions, loadCompletedSessions } = useWorkout();
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const supabase = createClient();
-        const {
-          data: { user },
-          error: userError,
-        } = await supabase.auth.getUser();
+    if (!loading && !isDemoMode && !session) {
+      router.replace('/auth/login');
+      return;
+    }
+    if (!loading && !isDemoMode && !profile) {
+      router.replace('/onboarding');
+      return;
+    }
+  }, [isDemoMode, loading, profile, router, session]);
 
-        if (userError || !user) {
-          router.push('/auth/login');
-          return;
-        }
+  useEffect(() => {
+    loadCompletedSessions().catch((error) => window.alert(`Could not load workouts: ${error.message}`));
+  }, [loadCompletedSessions]);
 
-        const { data: profileData, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('user_id', user.id)
-          .single();
+  const weeklyGoal = profile?.weekly_goal ?? 4;
+  const weeklyCompleted = countWorkoutsThisWeek(completedSessions);
+  const monthlyVisits = countWorkoutsThisMonth(completedSessions);
+  const streak = calculateCurrentStreak(completedSessions);
+  const suggestedWorkout = useMemo(() => getSuggestedNextWorkout(completedSessions[0]?.workoutType), [completedSessions]);
+  const lastWorkout = completedSessions[0];
+  const firstName = profile?.full_name?.split(' ')[0] ?? 'Atharva';
+  const monthlyFee = profile?.monthly_fee ?? 0;
+  const costPerWorkout = monthlyFee && monthlyVisits > 0 ? Math.round(monthlyFee / monthlyVisits) : 0;
 
-        if (profileError) {
-          router.push('/onboarding');
-          return;
-        }
-
-        const { data: sessionsData, error: sessionsError } = await supabase
-          .from('workout_sessions')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('status', 'completed')
-          .order('started_at', { ascending: false });
-
-        if (sessionsError) {
-          setError('Failed to load workout data');
-          return;
-        }
-
-        setProfile(profileData);
-        setSessions(sessionsData || []);
-      } catch {
-        setError('An unexpected error occurred');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [router]);
-
-  const metrics = useMemo(() => {
-    const currentStreak = calculateCurrentStreak(sessions);
-    const weeklyCompleted = countWorkoutsThisWeek(sessions);
-    const bestStreak = Math.max(currentStreak, sessions.length);
-
-    return {
-      currentStreak,
-      bestStreak,
-      weeklyCompleted,
-      workoutsLogged: sessions.length,
-    };
-  }, [sessions]);
-
-  if (loading) return <LoadingScreen label="Loading home" />;
-  if (error) return <ErrorScreen message={error} />;
-  if (!profile) return <LoadingScreen label="Setting up" />;
+  if (loading) {
+    return <CenteredLoader label="Loading dashboard" />;
+  }
 
   return (
-    <PhoneShell activeTab="home" className="px-6 pt-9">
-      <header className="mb-10 flex items-start justify-between">
+    <TabScreen>
+      <ScreenContainer>
         <div>
-          <h1 className="text-[27px] font-black leading-none tracking-[-0.06em]">
-            Hey {firstName(profile.full_name)} <span aria-hidden="true">👋</span>
+          <h1 className="text-[30px] font-bold tracking-[-0.04em] text-white">
+            {getGreeting()}, {firstName}
           </h1>
-          <p className="mt-3 text-[18px] text-[#b7beca]">Let&apos;s crush today</p>
+          <p className="mt-1 text-[16px] text-[#888888]">{isDemoMode ? 'Demo mode is on.' : 'Ready to train?'}</p>
         </div>
-        <Link
-          href="/profile"
-          className="flex size-[54px] items-center justify-center rounded-full bg-linear-to-br from-[#ff9b3f] via-[#d3ce63] to-[#73ea7d] text-white"
-        >
-          <UserRound className="size-7" strokeWidth={2.4} />
-        </Link>
-      </header>
 
-      <section className="rounded-[24px] bg-linear-to-br from-[#ff9140] via-[#bbb65f] to-[#3eea71] p-7 text-white">
-        <div className="flex items-center gap-5">
-          <Flame className="size-10" strokeWidth={2.5} />
-          <div className="text-[68px] font-black leading-none tracking-[-0.08em]">
-            {metrics.currentStreak}
+        <div className="rounded-xl bg-[linear-gradient(135deg,#ff6b35_0%,#ff8c61_100%)] p-6">
+          <div className="mb-[14px] flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <Flame className="text-white" size={24} />
+              <span className="text-[18px] font-bold text-white">Current Streak</span>
+            </div>
+            <span className="text-[38px] font-bold text-white">{streak}</span>
           </div>
+          <p className="text-[15px] text-white/90">{streak > 0 ? "Keep it going. You're on fire." : 'Finish today to start the streak.'}</p>
         </div>
-        <h2 className="mt-7 text-[21px] font-bold">Day Streak</h2>
-        <p className="mt-2 text-[16px] text-white/90">
-          Best: {metrics.bestStreak} days • Keep it going!
-        </p>
-      </section>
 
-      <section className="mt-9 grid grid-cols-2 gap-[18px]">
-        <MiniStat
-          icon={CalendarDays}
-          value={`${metrics.weeklyCompleted}/${profile.weekly_goal}`}
-          label="This week"
+        <WeeklyProgressCard completed={weeklyCompleted} goal={weeklyGoal} />
+
+        <AppButton
+          className="min-h-16"
+          icon={<Dumbbell className="text-white" size={24} strokeWidth={2.4} />}
+          onClick={() => router.push('/start')}
+          title="Start Today's Workout"
         />
-        <MiniStat icon={Flame} value={`${metrics.workoutsLogged}`} label="Workouts logged" tone="green" />
-      </section>
 
-      <Link
-        href="/workout/start"
-        className="mt-9 flex h-[84px] items-center justify-center rounded-[16px] bg-[#ff6333] text-[20px] font-black text-white shadow-[0_18px_36px_rgba(255,99,51,0.18)] transition hover:bg-[#ff7448]"
-      >
-        Check In at Gym
-      </Link>
-
-      <div className="mt-7 rounded-[14px] border border-[#2a2a2a] bg-[#191919] p-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[15px] text-[#b7beca]">Next suggested session</p>
-            <h3 className="mt-1 text-[20px] font-black capitalize tracking-[-0.04em]">
-              {sessions[0]?.workout_type.replace('_', ' ') || 'Push day'}
-            </h3>
+        <div className="grid grid-cols-2 gap-[14px]">
+          <div className="rounded-xl border border-[#262626] bg-[#141414] p-5">
+            <TrendingUp className="text-[#ff6b35]" size={24} />
+            <div className="mt-2 text-[30px] font-bold tracking-[-0.04em] text-white">₹{costPerWorkout > 0 ? costPerWorkout : 0}</div>
+            <div className="mt-1 text-[14px] text-[#888888]">Per workout</div>
           </div>
-          <ChevronRight className="size-6 text-[#a6a6a6]" />
+          <div className="rounded-xl border border-[#262626] bg-[#141414] p-5">
+            <Calendar className="text-[#10b981]" size={24} />
+            <div className="mt-2 text-[30px] font-bold tracking-[-0.04em] text-white">{monthlyVisits}</div>
+            <div className="mt-1 text-[14px] text-[#888888]">This month</div>
+          </div>
         </div>
-      </div>
-    </PhoneShell>
+
+        <div className="space-y-[10px]">
+          <h2 className="text-[18px] font-bold text-white">Suggested Next Workout</h2>
+          <SuggestedWorkoutCard onPress={() => router.push('/start')} workoutType={suggestedWorkout} />
+        </div>
+
+        <div className="space-y-[10px]">
+          <h2 className="text-[18px] font-bold text-white">Last Workout</h2>
+          {lastWorkout ? (
+            <LastWorkoutCard session={lastWorkout} />
+          ) : (
+            <EmptyState
+              description="Finish a workout and we'll turn it into a shareable proof card."
+              icon={<Dumbbell className="text-[#ff6b35]" size={24} />}
+              onPress={() => router.push('/start')}
+              title="Your first LiftMap is waiting"
+              ctaLabel="Start Workout"
+            />
+          )}
+        </div>
+      </ScreenContainer>
+    </TabScreen>
   );
 }

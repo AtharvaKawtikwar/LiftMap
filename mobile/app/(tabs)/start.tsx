@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
+import { ArrowRight, ChevronLeft } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/common/AppButton';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
@@ -9,7 +10,7 @@ import { WorkoutTypeSelector } from '@/components/workout/WorkoutTypeSelector';
 import { useWorkout } from '@/contexts/WorkoutContext';
 import { getDefaultTemplateForWorkoutType } from '@/lib/exercise-library';
 import type { WorkoutType } from '@/types/workout';
-import { palette, typefaces } from '@/src/theme';
+import { palette, radius, spacing, typefaces } from '@/src/theme';
 
 export default function StartWorkoutScreen() {
   const [selectedWorkoutType, setSelectedWorkoutType] = useState<WorkoutType>('push');
@@ -39,38 +40,76 @@ export default function StartWorkoutScreen() {
 
   return (
     <ScreenContainer>
-      <View>
+      <View style={styles.header}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back to dashboard"
+          onPress={() => router.push('/(tabs)/dashboard')}
+          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
+          <ChevronLeft color={palette.textSecondary} size={26} strokeWidth={2.4} />
+        </Pressable>
         <Text style={styles.title}>Start Workout</Text>
-        <Text style={styles.subtitle}>Pick a split, start with a template, or build your own LiftMap.</Text>
       </View>
       <WorkoutTypeSelector selected={selectedWorkoutType} onSelect={setSelectedWorkoutType} />
       <WorkoutTemplatePreview exercises={template} />
-      {hasTemplate ? (
-        <AppButton title="Start with Template" loading={loadingMode === 'template'} onPress={() => handleStart(true)} />
-      ) : null}
-      <AppButton
-        title="Start Empty Workout"
-        variant={hasTemplate ? 'secondary' : 'primary'}
-        loading={loadingMode === 'empty'}
-        onPress={() => handleStart(false)}
-      />
+      <View style={styles.ctaBlock}>
+        {hasTemplate ? (
+          <>
+            <AppButton
+              title="Start with Template"
+              icon={<ArrowRight color={palette.text} size={20} strokeWidth={2.5} />}
+              iconPosition="right"
+              loading={loadingMode === 'template'}
+              onPress={() => handleStart(true)}
+            />
+            <AppButton
+              title="Start Empty Workout"
+              variant="secondary"
+              loading={loadingMode === 'empty'}
+              onPress={() => handleStart(false)}
+            />
+          </>
+        ) : (
+          <AppButton
+            title="Start Workout"
+            icon={<ArrowRight color={palette.text} size={20} strokeWidth={2.5} />}
+            iconPosition="right"
+            loading={loadingMode === 'empty'}
+            onPress={() => handleStart(false)}
+          />
+        )}
+      </View>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.md,
+    marginBottom: 2,
+  },
+  backButton: {
+    alignItems: 'center',
+    borderRadius: radius.pill,
+    height: 36,
+    justifyContent: 'center',
+    marginLeft: -6,
+    width: 36,
+  },
   title: {
     color: palette.text,
     fontFamily: typefaces.display,
-    fontSize: 30,
+    fontSize: 26,
     fontWeight: '700',
     letterSpacing: -0.6,
   },
-  subtitle: {
-    color: palette.textSecondary,
-    fontFamily: typefaces.body,
-    fontSize: 15,
-    lineHeight: 21,
-    marginTop: 6,
+  ctaBlock: {
+    gap: spacing.sm,
+    paddingTop: spacing.sm,
+  },
+  pressed: {
+    opacity: 0.7,
   },
 });

@@ -4,8 +4,9 @@ export const palette = {
   background: '#0a0a0a',
   backgroundSoft: '#101010',
   surface: '#1a1a1a',
+  input: '#1a1a1a',
   surfaceRaised: '#1f1f1f',
-  surfaceWarm: 'rgba(255,107,53,0.08)',
+  surfaceWarm: 'rgba(255,107,53,0.10)',
   card: '#141414',
   border: '#262626',
   borderStrong: '#333333',
@@ -16,6 +17,8 @@ export const palette = {
   orange: '#ff6b35',
   orangeDeep: '#f15f2b',
   orangeSoft: '#ff8c61',
+  orangeTranslucent: 'rgba(255,107,53,0.05)',
+  orangeGlow: 'rgba(255,107,53,0.30)',
   green: '#10b981',
   greenSoft: 'rgba(16,185,129,0.12)',
   yellow: '#f5c542',
@@ -38,8 +41,8 @@ export const gradients = {
 export const radius = {
   sm: 8,
   md: 12,
-  lg: 16,
-  xl: 24,
+  lg: 12,
+  xl: 16,
   pill: 999,
 };
 

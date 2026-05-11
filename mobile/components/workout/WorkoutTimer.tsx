@@ -2,7 +2,7 @@ import { Timer } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { palette, radius, typefaces } from '@/src/theme';
+import { palette, typefaces } from '@/src/theme';
 
 type WorkoutTimerProps = {
   startedAt: string;
@@ -35,17 +35,11 @@ export function WorkoutTimer({ startedAt }: WorkoutTimerProps) {
 const styles = StyleSheet.create({
   timer: {
     alignItems: 'center',
-    backgroundColor: palette.surface,
-    borderColor: palette.border,
-    borderRadius: radius.pill,
-    borderWidth: 1,
     flexDirection: 'row',
-    gap: 7,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    gap: 6,
   },
   value: {
-    color: palette.text,
+    color: palette.textSecondary,
     fontFamily: typefaces.body,
     fontSize: 14,
     fontWeight: '700',

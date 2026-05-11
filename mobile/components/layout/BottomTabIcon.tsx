@@ -1,4 +1,4 @@
-import { History, Home, Plus, UserRound } from 'lucide-react-native';
+import { History, Home, Plus, User } from 'lucide-react-native';
 
 type BottomTabIconProps = {
   name: 'dashboard' | 'start' | 'history' | 'profile';
@@ -11,7 +11,7 @@ export function BottomTabIcon({ name, color, focused, size }: BottomTabIconProps
   const strokeWidth = focused ? 2.8 : 2.2;
 
   if (name === 'start') {
-    return <Plus color={color} size={size + 3} strokeWidth={strokeWidth} />;
+    return <Plus color={color} size={size} strokeWidth={2.5} />;
   }
 
   if (name === 'history') {
@@ -19,7 +19,7 @@ export function BottomTabIcon({ name, color, focused, size }: BottomTabIconProps
   }
 
   if (name === 'profile') {
-    return <UserRound color={color} size={size} strokeWidth={strokeWidth} />;
+    return <User color={color} size={size} strokeWidth={strokeWidth} />;
   }
 
   return <Home color={color} size={size} strokeWidth={strokeWidth} />;

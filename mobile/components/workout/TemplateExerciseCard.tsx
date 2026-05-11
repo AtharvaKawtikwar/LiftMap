@@ -1,8 +1,7 @@
 import { Dumbbell } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { muscleLabels } from '@/lib/constants';
-import { palette, radius, spacing, typefaces } from '@/src/theme';
+import { palette, spacing, typefaces } from '@/src/theme';
 import type { WorkoutTemplateExercise } from '@/lib/exercise-library';
 
 type TemplateExerciseCardProps = {
@@ -15,9 +14,6 @@ export function TemplateExerciseCard({ exercise }: TemplateExerciseCardProps) {
       <Dumbbell color={palette.textSecondary} size={16} />
       <View style={styles.copy}>
         <Text style={styles.name}>{exercise.exerciseName}</Text>
-        <Text style={styles.meta}>
-          {muscleLabels[exercise.muscleGroup]} | {exercise.sets} x {exercise.reps}
-        </Text>
       </View>
     </View>
   );
@@ -26,27 +22,17 @@ export function TemplateExerciseCard({ exercise }: TemplateExerciseCardProps) {
 const styles = StyleSheet.create({
   row: {
     alignItems: 'center',
-    backgroundColor: palette.surface,
-    borderColor: palette.border,
-    borderRadius: radius.md,
-    borderWidth: 1,
     flexDirection: 'row',
     gap: spacing.sm,
-    padding: spacing.md,
+    paddingVertical: 3,
   },
   copy: {
     flex: 1,
   },
   name: {
-    color: palette.text,
-    fontFamily: typefaces.body,
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  meta: {
     color: palette.textSecondary,
     fontFamily: typefaces.body,
-    fontSize: 12,
-    marginTop: 3,
+    fontSize: 15,
+    fontWeight: '600',
   },
 });

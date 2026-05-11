@@ -4,13 +4,11 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppButton } from '@/components/common/AppButton';
 import { AppCard } from '@/components/common/AppCard';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
-import { StatBlock } from '@/components/common/StatBlock';
 import { useWorkout } from '@/contexts/WorkoutContext';
-import { countWorkoutsThisMonth, getSuggestedNextWorkout } from '@/lib/calculations';
+import { getSuggestedNextWorkout } from '@/lib/calculations';
 import { workoutTypeLabels } from '@/lib/constants';
 import { formatShortDate } from '@/lib/date';
 import { palette, radius, spacing, typefaces } from '@/src/theme';
@@ -23,7 +21,6 @@ const filters: { id: Filter; label: string }[] = [
   { id: 'push', label: 'Push' },
   { id: 'pull', label: 'Pull' },
   { id: 'legs', label: 'Legs' },
-  { id: 'cardio', label: 'Cardio' },
 ];
 
 export default function HistoryScreen() {
@@ -35,18 +32,11 @@ export default function HistoryScreen() {
   }, [loadCompletedSessions]);
 
   const filtered = completedSessions.filter((session) => filter === 'all' || session.workoutType === filter);
-  const visitsThisMonth = countWorkoutsThisMonth(completedSessions);
-  const monthlyVolume = completedSessions.reduce((total, session) => total + session.totalVolume, 0);
   const nextWorkout = getSuggestedNextWorkout(completedSessions[0]?.workoutType);
 
   return (
     <ScreenContainer>
       <Text style={styles.title}>History</Text>
-
-      <View style={styles.grid}>
-        <StatBlock label="Visits" value={`${visitsThisMonth}`} subtext="This month" />
-        <StatBlock label="Volume" value={`${Math.round(monthlyVolume).toLocaleString()}`} subtext="kg this month" />
-      </View>
 
       <View style={styles.filterRow}>
         {filters.map((item) => (
@@ -76,45 +66,45 @@ export default function HistoryScreen() {
 
 function HistoryCard({ session }: { session: WorkoutSessionWithExercises }) {
   return (
-    <AppCard style={styles.historyCard}>
-      <View style={styles.historyTop}>
-        <View style={styles.historyCopy}>
-          <Text style={styles.workoutTitle}>{workoutTypeLabels[session.workoutType]}</Text>
-          <View style={styles.dateRow}>
-            <Calendar color={palette.textSecondary} size={15} />
-            <Text style={styles.meta}>{formatShortDate(session.endedAt ?? session.startedAt)}</Text>
+    <Pressable onPress={() => router.push(`/workout/${session.id}/recap`)} style={({ pressed }) => pressed && styles.pressed}>
+      <AppCard style={styles.historyCard}>
+        <View style={styles.historyTop}>
+          <View style={styles.historyCopy}>
+            <Text style={styles.workoutTitle}>{workoutTypeLabels[session.workoutType]}</Text>
+            <View style={styles.dateRow}>
+              <Calendar color={palette.textSecondary} size={15} />
+              <Text style={styles.meta}>{formatShortDate(session.endedAt ?? session.startedAt)}</Text>
+            </View>
           </View>
+          {session.shareCardUrl ? (
+            <Image source={{ uri: session.shareCardUrl }} style={styles.thumbnail} />
+          ) : (
+            <View style={styles.thumbnailPlaceholder}>
+              <ImageIcon color={palette.textSecondary} size={20} />
+            </View>
+          )}
         </View>
-        {session.shareCardUrl ? (
-          <Image source={{ uri: session.shareCardUrl }} style={styles.thumbnail} />
-        ) : (
-          <View style={styles.thumbnailPlaceholder}>
-            <ImageIcon color={palette.textSecondary} size={20} />
-          </View>
-        )}
-      </View>
 
-      <View style={styles.historyStats}>
-        <MiniStat icon={<Timer color={palette.textSecondary} size={16} />} label="Duration" value={`${session.durationMinutes} min`} />
-        <MiniStat icon={<TrendingUp color={palette.green} size={16} />} label="Volume" value={`${Math.round(session.totalVolume).toLocaleString()}`} />
-        <MiniStat icon={<Hash color={palette.textSecondary} size={16} />} label="Sets" value={`${session.totalSets}`} />
-      </View>
+        <View style={styles.historyStats}>
+          <MiniStat icon={<Timer color={palette.textSecondary} size={16} />} value={`${session.durationMinutes} min`} />
+          <MiniStat icon={<TrendingUp color={palette.green} size={16} />} value={`${Math.round(session.totalVolume).toLocaleString()}`} />
+          <MiniStat icon={<Hash color={palette.textSecondary} size={16} />} value={`${session.totalSets}`} />
+        </View>
 
-      <View style={styles.topLiftRow}>
-        <Text style={styles.topLiftLabel}>Top: {session.topLiftExercise ?? 'No lift yet'}</Text>
-        <Text style={styles.topLiftValue}>{session.topLiftWeight || 0} kg</Text>
-      </View>
-      <AppButton title="View Recap" variant="secondary" onPress={() => router.push(`/workout/${session.id}/recap`)} />
-    </AppCard>
+        <View style={styles.topLiftRow}>
+          <Text style={styles.topLiftLabel}>Top: {session.topLiftExercise ?? 'No lift yet'}</Text>
+          <Text style={styles.topLiftValue}>{session.topLiftWeight || 0} kg</Text>
+        </View>
+      </AppCard>
+    </Pressable>
   );
 }
 
-function MiniStat({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+function MiniStat({ icon, value }: { icon: ReactNode; value: string }) {
   return (
     <View style={styles.miniStat}>
       {icon}
       <Text style={styles.miniValue}>{value}</Text>
-      <Text style={styles.miniLabel}>{label}</Text>
     </View>
   );
 }
@@ -127,13 +117,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: -0.8,
   },
-  grid: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
   filterRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 8,
   },
   chip: {
@@ -212,12 +197,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 11,
   },
-  miniLabel: {
-    color: palette.textSecondary,
-    fontFamily: typefaces.body,
-    fontSize: 10,
-    marginTop: 3,
-  },
   miniValue: {
     color: palette.text,
     fontFamily: typefaces.body,
@@ -244,5 +223,8 @@ const styles = StyleSheet.create({
     fontFamily: typefaces.body,
     fontSize: 15,
     fontWeight: '700',
+  },
+  pressed: {
+    opacity: 0.82,
   },
 });

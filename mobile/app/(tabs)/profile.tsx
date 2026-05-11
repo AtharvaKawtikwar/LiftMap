@@ -18,7 +18,7 @@ import type { FitnessGoal } from '@/types/workout';
 const goals = Object.keys(fitnessGoalLabels) as FitnessGoal[];
 
 export default function ProfileScreen() {
-  const { profile, signOut, upsertProfile } = useAuth();
+  const { profile, signOut, upsertProfile, user } = useAuth();
   const { completedSessions, loadCompletedSessions } = useWorkout();
   const [fullName, setFullName] = useState(profile?.full_name ?? '');
   const [gymName, setGymName] = useState(profile?.gym_name ?? '');
@@ -74,6 +74,7 @@ export default function ProfileScreen() {
   }
 
   const displayName = profile?.full_name ?? 'Atharva';
+  const displayEmail = user?.email ?? 'atharva@liftmap.app';
   const displayGym = profile?.gym_name ?? 'No gym set';
   const displayGoal = profile?.fitness_goal ? fitnessGoalLabels[profile.fitness_goal] : 'Stay consistent';
   const displayWeeklyGoal = profile?.weekly_goal ?? 4;
@@ -88,7 +89,7 @@ export default function ProfileScreen() {
         </LinearGradient>
         <View style={styles.identityCopy}>
           <Text style={styles.name}>{displayName}</Text>
-          <Text style={styles.handle}>{displayGym}</Text>
+          <Text style={styles.handle}>{displayEmail}</Text>
         </View>
       </View>
 
@@ -97,6 +98,7 @@ export default function ProfileScreen() {
         <InfoRow icon={<MapPin color={palette.textSecondary} size={20} />} label="Gym" value={displayGym} />
         <InfoRow icon={<IndianRupee color={palette.green} size={20} />} label="Monthly Fee" value={profile?.monthly_fee ? `₹${Math.round(profile.monthly_fee)}/month` : 'Not set'} />
         <InfoRow icon={<Target color={palette.orange} size={20} />} label="Weekly Goal" value={`${displayWeeklyGoal}x per week`} />
+        <InfoRow icon={<User color={palette.textSecondary} size={20} />} label="Fitness Goal" value={displayGoal} />
       </View>
 
       <View style={styles.section}>

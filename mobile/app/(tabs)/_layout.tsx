@@ -12,8 +12,8 @@ function TabIcon({ name, color, focused }: { name: TabName; color: string; focus
   const isStart = name === 'start';
 
   return (
-    <View style={[styles.iconWrap, isStart && styles.startIconWrap, focused && !isStart && styles.activeIconWrap]}>
-      <BottomTabIcon name={name} size={isStart ? 28 : 23} color={isStart ? palette.text : color} focused={focused} />
+    <View style={[styles.iconWrap, isStart && styles.startIconWrap]}>
+      <BottomTabIcon name={name} size={isStart ? 28 : 24} color={isStart ? palette.text : color} focused={focused} />
     </View>
   );
 }
@@ -85,13 +85,13 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: palette.surface,
+    backgroundColor: palette.background,
     borderColor: palette.border,
     borderTopWidth: 2,
     bottom: 0,
-    height: Platform.OS === 'ios' ? 92 : 82,
+    height: Platform.OS === 'ios' ? 88 : 76,
     left: 0,
-    paddingBottom: Platform.OS === 'ios' ? 18 : 12,
+    paddingBottom: Platform.OS === 'ios' ? 18 : 8,
     paddingTop: 8,
     position: 'absolute',
     right: 0,
@@ -104,16 +104,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     height: 34,
     justifyContent: 'center',
-    width: 44,
-  },
-  activeIconWrap: {
-    backgroundColor: 'rgba(255,107,53,0.08)',
+    width: 56,
   },
   startIconWrap: {
     backgroundColor: palette.orange,
     borderRadius: radius.pill,
     height: 56,
-    marginTop: -18,
+    marginTop: -14,
     width: 56,
     ...shadows.orange,
   },

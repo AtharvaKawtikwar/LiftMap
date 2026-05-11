@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "mobile/**",
+    "figma-make/**",
     "next-env.d.ts",
   ]),
 ]);
